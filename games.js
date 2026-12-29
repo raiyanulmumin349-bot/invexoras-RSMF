@@ -1,0 +1,232 @@
+// Vexoras গেম: দাবা ও রঙ কার্ড (UNO-ধাঁচ)
+function game(){page('গেম');add(app,el('button','♟ দাবা: দুইজন',()=>chess(false)),el('button','♟ দাবা: কম্পিউটার',()=>chess(true)),el('button','🃏 রঙ কার্ড',cards))}
+
+function chess(cpu,rm){page('দাবা');
+let b=[...'rnbqkbnr'+'p'.repeat(8)+'.'.repeat(32)+'P'.repeat(8)+'RNBQKBNR'],white=true,sel=-1,over='',ready=false;const start=b.slice();
+const view=el('div');app.append(view);
+const isW=p=>p!=='.'&&p===p.toUpperCase(),mine=(p,w)=>p!=='.'&&isW(p)===w;
+function raw(b,i){const p=b[i],w=isW(p),t=p.toLowerCase(),r=i>>3,c=i%8,out=[];
+const inside=(y,x)=>y>=0&&y<8&&x>=0&&x<8;
+if(t==='p'){const d=w?-1:1,y=r+d;if(!inside(y,c))return out;
+if(b[y*8+c]==='.'){out.push(y*8+c);if(r===(w?6:1)&&b[(r+2*d)*8+c]==='.')out.push((r+2*d)*8+c)}
+for(const x of [c-1,c+1])if(inside(y,x)&&mine(b[y*8+x],!w))out.push(y*8+x);return out}
+const line=[[1,0],[-1,0],[0,1],[0,-1]],diag=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const dirs=t==='r'?line:t==='b'?diag:t==='n'?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:[...line,...diag];
+for(const [dy,dx] of dirs){let y=r+dy,x=c+dx;while(inside(y,x)){const q=b[y*8+x];if(mine(q,w))break;out.push(y*8+x);if(q!=='.'||t==='n'||t==='k')break;y+=dy;x+=dx}}
+return out}
+const move=(b,f,t)=>{const n=b.slice();n[t]=n[f];n[f]='.';if(n[t]==='P'&&t<8)n[t]='Q';if(n[t]==='p'&&t>55)n[t]='q';return n};
+const check=(b,w)=>{const k=b.indexOf(w?'K':'k');return b.some((p,i)=>mine(p,!w)&&raw(b,i).includes(k))};
+const legal=i=>raw(b,i).filter(t=>!check(move(b,i,t),isW(b[i])));
+const all=()=>b.flatMap((p,i)=>mine(p,white)?legal(i).map(t=>[i,t]):[]);
+function play(f,t){b=move(b,f,t);white=!white;sel=-1;
+if(!all().length)over=check(b,white)?(white?'কিস্তিমাত! কালো জিতেছে':'কিস্তিমাত! সাদা জিতেছে'):'ড্র';
+draw();
+if(cpu&&!white&&!over)setTimeout(()=>{const v={'.':0,P:1,N:3,B:3,R:5,Q:9};const m=all().map(m=>[m,v[b[m[1]]]+Math.random()]).sort((a,c)=>c[1]-a[1])[0][0];play(...m)},400)}
+function draw(){view.textContent='';view.append(box(over||(white?'সাদার চাল':'কালোর চাল')+(!over&&check(b,white)?' (চেক!)':'')));
+const g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(8,1fr)';const hints=sel<0?[]:legal(sel);
+b.forEach((p,i)=>{const s=el('button',p==='.'?'':{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}[p.toLowerCase()]+'\uFE0E',()=>{
+if(over||(cpu&&!white)||(rm&&(!ready||white!==rm.white)))return;if(hints.includes(i)){if(!rm)return play(sel,i);const f=sel;sel=-1;return rm.ref.update({moves:[...rm.moves,f+'-'+i]})}sel=mine(b[i],white)?i:-1;draw()});
+s.style.cssText='margin:0;padding:0;border-radius:0;aspect-ratio:1;min-width:0;font-size:min(8.5vw,38px);line-height:1;background:'+(i===sel?'#ffc43d':hints.includes(i)?'#7ee0b8':((i>>3)+i)%2?'#4d8a7d':'#d9efe6')+';color:'+(isW(p)?'#fff':'#000')+';text-shadow:0 0 2px '+(isW(p)?'#000':'#fff');g.append(s)});
+view.append(g,el('button','নতুন খেলা',()=>rm?room():chess(cpu)))}
+draw();if(rm){app.append(box('রুম কোড: '+rm.id+' | আপনি '+(rm.white?'সাদা':'কালো')));watch(rm.ref,d=>{const x=d.data();ready=!!x.guest;rm.moves=x.moves;b=start.slice();white=true;over='';sel=-1;x.moves.forEach(m=>{const [f,t]=m.split('-').map(Number);if(mine(b[f],white)&&legal(f).includes(t))play(f,t)});draw()})}}
+
+function cards(){page('রঙ কার্ড');
+const C=['🔴','🔵','🟢','🟡'],V=['0','1','2','3','4','5','6','7','8','9','স্কিপ','+২','★'];
+const card=()=>{const v=V[Math.random()*V.length|0];return{c:v==='★'?'':C[Math.random()*4|0],v}};
+const hand=()=>Array.from({length:7},card);
+let me=hand(),pc=hand(),top={c:C[0],v:'5'},end='',pick=-1;
+const view=el('div');app.append(view);
+const fit=x=>x.v==='★'||x.c===top.c||x.v===top.v;
+function put(h,i,col){const x=h.splice(i,1)[0];top={c:col||x.c,v:x.v};const other=h===me?pc:me;
+if(x.v==='+২')other.push(card(),card());
+if(!h.length){end=h===me?'আপনি জিতেছেন!':'কম্পিউটার জিতেছে';return false}
+return x.v==='স্কিপ'||x.v==='+২'}
+function bot(){let again=true;while(again&&!end){const i=pc.findIndex(fit);if(i<0){pc.push(card());break}again=put(pc,i,pc[i].v==='★'?C[Math.random()*4|0]:'')}draw()}
+function mineMove(i,col){pick=-1;if(put(me,i,col))draw();else bot()}
+function draw(){view.textContent='';view.append(box(end||'টেবিলে: '+top.c+' '+top.v+' | কম্পিউটারের কার্ড: '+pc.length));
+if(end)return view.append(el('button','আবার খেলুন',cards));
+if(pick>=0)return C.forEach(c=>view.append(el('button',c+' রঙ নিন',()=>mineMove(pick,c))));
+me.forEach((x,i)=>{const s=el('button',x.c+' '+x.v,()=>{if(!fit(x))return;if(x.v==='★'){pick=i;draw()}else mineMove(i)});if(!fit(x))s.style.opacity=.45;view.append(s)});
+view.append(el('button','কার্ড তুলুন',()=>{me.push(card());bot()}))}
+draw()}
+
+// ---- Ludo, Carrom ও Enemy দোকান ----
+function game(){page('গেমিং সেন্টার');add(app,el('button','🎲 Ludo: বনাম কম্পিউটার',()=>ludo(true,[0,1,2,3])),el('button','🎲 Ludo: দুইজন',()=>ludo(false,[0,2])),el('button','🎲 Ludo: চারজন',()=>ludo(false,[0,1,2,3])),el('button','🎯 Carrom: দুইজন',carrom),el('button','♟ দাবা: দুইজন',()=>chess(false)),el('button','♟ দাবা: কম্পিউটার',()=>chess(true)),el('button','🃏 রঙ কার্ড',cards))}
+function canvas(n){const c=el('canvas');c.width=c.height=n;c.style.cssText='width:100%;border-radius:16px;box-shadow:0 12px 24px #0008;touch-action:none';return c}
+function disc(g,x,y,r,col){g.fillStyle='#0005';g.beginPath();g.arc(x+2,y+3,r,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+
+function ludo(cpu,who){page('Ludo');
+const P='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(s=>s.split(',').map(Number));
+const COL=['#e63946','#2a9d4b','#f4b400','#1d7ed6'],NAME=['লাল','সবুজ','হলুদ','নীল'],SAFE=[0,8,13,21,26,34,39,47];
+const H=[i=>[i+1,7],i=>[7,i+1],i=>[13-i,7],i=>[7,13-i]],BASE=[[1,1],[10,1],[10,10],[1,10]];
+const pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,dice=0,over='';
+const cv=canvas(450),info=box(),btns=el('div');add(app,info,cv,btns);const g=cv.getContext('2d');
+const can=(p,k)=>{const v=pos[p][k];return v<0?dice===6:v+dice<=56};
+const abs=(p,v)=>(v+p*13)%52;
+function paint(){g.fillStyle='#fffaf0';g.fillRect(0,0,450,450);
+BASE.forEach(([x,y],p)=>{g.fillStyle=COL[p];g.fillRect((x-1)*30,(y-1)*30,180,180)});
+g.strokeStyle='#999';g.lineWidth=1;P.forEach(([x,y],i)=>{g.fillStyle=i%13===0?COL[i/13]:SAFE.includes(i)?'#ccc':'#fff';g.fillRect(x*30,y*30,30,30);g.strokeRect(x*30,y*30,30,30)});
+H.forEach((f,p)=>{for(let i=0;i<5;i++){const [x,y]=f(i);g.fillStyle=COL[p];g.fillRect(x*30+1,y*30+1,28,28)}});
+who.forEach(p=>pos[p].forEach((v,k)=>{let x,y;if(v<0){x=BASE[p][0]+(k%2)*2+.5;y=BASE[p][1]+(k>>1)*2+.5}else if(v===56){x=6.3+k*.45;y=6.3+p*.45}else{[x,y]=v<51?P[abs(p,v)]:H[p](v-51);x+=(k-1.5)*.08}
+const X=x*30+15,Y=y*30+15;disc(g,X,Y,11,COL[p]);g.fillStyle='#fff';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText(k+1,X,Y+5)}))}
+function next(){if(dice!==6)t=(t+1)%who.length;dice=0;show()}
+function move(k){const p=who[t];pos[p][k]=pos[p][k]<0?0:pos[p][k]+dice;const v=pos[p][k];
+if(v<51&&!SAFE.includes(abs(p,v)))who.forEach(q=>{if(q!==p)pos[q]=pos[q].map(w=>w>=0&&w<51&&abs(q,w)===abs(p,v)?-1:w)});
+if(pos[p].every(w=>w===56))over=NAME[p]+' জিতেছে!';next()}
+function roll(){dice=1+(Math.random()*6|0);show()}
+function show(){paint();btns.textContent='';const p=who[t],bot=cpu&&p!==0;
+info.textContent=over||NAME[p]+' এর পালা'+(dice?' | ডাইস: '+dice:'');
+if(over)return btns.append(el('button','আবার খেলুন',()=>ludo(cpu,who)));
+const ok=[0,1,2,3].filter(k=>dice&&can(p,k));
+const later=f=>setTimeout(()=>{if(cv.isConnected)f()},700);
+if(bot)return later(()=>!dice?roll():ok.length?move(ok.sort((a,b)=>pos[p][b]-pos[p][a])[0]):next());
+if(!dice)btns.append(el('button','🎲 ডাইস ফেলুন',roll));
+else if(ok.length)ok.forEach(k=>btns.append(el('button','গুটি '+(k+1),()=>move(k))));
+else btns.append(el('button','চাল নেই, পরের জন',next))}
+show()}
+
+function carrom(){page('Carrom');const info=box(),cv=canvas(360),g=cv.getContext('2d');add(app,info,cv,el('button','নতুন খেলা',carrom));
+const mk=(x,y,col,r=9)=>({x,y,vx:0,vy:0,col,r});const coins=[mk(180,180,'#d62828')];
+for(let i=0;i<12;i++){const a=i*Math.PI/6,d=i%2?38:21;coins.push(mk(180+Math.cos(a)*d,180+Math.sin(a)*d,i%4<2?'#f8ead0':'#222'))}
+let turn=0,score=[0,0],moving=false,keep=false,over='',drag=null;const s=mk(180,300,'#3a86ff',13);
+const left=c=>coins.some(o=>o.col===c),all=()=>s.out?coins:[...coins,s];
+function paint(){g.fillStyle='#e9c48b';g.fillRect(0,0,360,360);g.strokeStyle='#7a4a1e';g.lineWidth=14;g.strokeRect(7,7,346,346);
+for(const [x,y] of [[26,26],[334,26],[26,334],[334,334]])disc(g,x,y,17,'#111');
+g.strokeStyle='#7a4a1e';g.lineWidth=2;for(const y of [60,300]){g.beginPath();g.moveTo(70,y);g.lineTo(290,y);g.stroke()}
+all().forEach(o=>disc(g,o.x,o.y,o.r,o.col));
+if(drag){g.strokeStyle='#fff';g.beginPath();g.moveTo(s.x,s.y);g.lineTo(2*s.x-drag[0],2*s.y-drag[1]);g.stroke()}
+info.textContent=over||'খেলোয়াড় '+(turn+1)+(turn?' (কালো)':' (সাদা)')+' | স্কোর '+score.join(' - ')+' | স্ট্রাইকার ছুঁয়ে পেছনে টেনে ছাড়ুন'}
+function step(){if(!cv.isConnected)return;for(let n=0;n<3;n++){const a=all();a.forEach(o=>{o.x+=o.vx/3;o.y+=o.vy/3;
+if(o.x<14+o.r||o.x>346-o.r){o.vx*=-.85;o.x=Math.max(14+o.r,Math.min(346-o.r,o.x))}if(o.y<14+o.r||o.y>346-o.r){o.vy*=-.85;o.y=Math.max(14+o.r,Math.min(346-o.r,o.y))}});
+for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,m=p.r+q.r;if(d<m){const nx=dx/d,ny=dy/d,v=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny,o=(m-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;if(v>0){p.vx-=v*nx;p.vy-=v*ny;q.vx+=v*nx;q.vy+=v*ny}}}
+a.forEach(o=>{if([26,334].some(x=>[26,334].some(y=>Math.hypot(o.x-x,o.y-y)<18))){o.vx=o.vy=0;if(o===s)s.out=true;else{coins.splice(coins.indexOf(o),1);const mine=turn?'#222':'#f8ead0';
+if(o.col==='#d62828'){score[turn]+=3;keep=true}else{score[o.col==='#222'?1:0]++;if(o.col===mine)keep=true}}}})}
+all().forEach(o=>{o.vx*=.975;o.vy*=.975;if(Math.hypot(o.vx,o.vy)<.08)o.vx=o.vy=0});
+if(all().some(o=>o.vx||o.vy)){paint();return requestAnimationFrame(step)}
+moving=false;if(!left('#222')||!left('#f8ead0'))over=score[0]===score[1]?'ড্র':'খেলোয়াড় '+(score[0]>score[1]?1:2)+' জিতেছে!';
+if(!keep||s.out)turn=1-turn;s.out=false;s.x=180;s.y=turn?60:300;paint()}
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height]};
+let slide=false;cv.onpointerdown=e=>{if(moving||over)return;const [x,y]=at(e);cv.setPointerCapture(e.pointerId);if(Math.hypot(x-s.x,y-s.y)<28)drag=[x,y];else if(Math.abs(y-s.y)<30)slide=true};
+cv.onpointermove=e=>{const [x,y]=at(e);if(drag){drag=[x,y];paint()}else if(slide){s.x=Math.max(70,Math.min(290,x));paint()}};
+cv.onpointerup=()=>{slide=false;if(!drag)return;let dx=s.x-drag[0],dy=s.y-drag[1];drag=null;const d=Math.hypot(dx,dy);if(d<10)return paint();const k=Math.min(d,100)*.16/d;s.vx=dx*k;s.vy=dy*k;moving=true;keep=false;step()};
+paint()}
+
+// ১,৫০০ Enemy: প্রতিটার ছবি নম্বর থেকে তৈরি হয়
+const price=k=>k<=1000?20:k<=1400?60:150,rare=k=>k<=1000?'Common':k<=1400?'Rare':'Legendary';
+for(let k=1;k<=1500;k++)SHOP['c'+k]=['Enemy #'+k,price(k)];
+function enemy(k){const c=el('canvas');c.width=c.height=160;const g=c.getContext('2d');let z=k*7919;const r=n=>(z=(z*48271)%2147483647)%n;
+const h=(k*137)%360;g.fillStyle=k<=1000?'#264653':k<=1400?'#5a189a':'#b5651d';g.fillRect(0,0,160,160);
+const body='hsl('+h+',75%,55%)';g.fillStyle='hsl('+((h+180)%360)+',80%,70%)';for(const d of [-1,1]){g.beginPath();g.moveTo(80+d*20,60);g.lineTo(80+d*(40+r(30)),8+r(25));g.lineTo(80+d*50,75);g.fill()}
+const sides=4+r(7),rad=46+r(14);g.fillStyle=body;g.strokeStyle='#111';g.lineWidth=4;g.beginPath();for(let i=0;i<sides;i++){const a=i*2*Math.PI/sides-.3;g.lineTo(80+Math.cos(a)*rad,92+Math.sin(a)*rad)}g.closePath();g.fill();g.stroke();
+const eyes=1+r(3);for(let i=0;i<eyes;i++){const x=80+(i-(eyes-1)/2)*26;disc(g,x,80,10,'#fff');disc(g,x,82,4,'#c1121f')}
+g.fillStyle='#111';g.fillRect(56,106,48,14);g.fillStyle='#fff';for(let x=58,n=3+r(3);x<100;x+=48/n){g.beginPath();g.moveTo(x,106);g.lineTo(x+4,116);g.lineTo(x+8,106);g.fill()}
+return c.toDataURL('image/png')}
+
+function shop(start=1){page('Enemy দোকান');const ref=db.doc('wallets/'+me.uid),info=box(),jump=field('নম্বর লিখুন (1-1500)'),v=el('div');v.className='grid';let w,from=start;
+add(app,info,el('button','দৈনিক ২০ কয়েন নিন',()=>ref.update({coins:w.coins+20,last:now()}).catch(()=>alert('২৪ ঘণ্টা পর আবার নিতে পারবেন।'))),jump,
+el('button','খুঁজুন',()=>{from=Math.max(1,Math.min(1500,parseInt(jump.value)||1));draw()}),el('button','আগের',()=>{from=Math.max(1,from-12);draw()}),el('button','পরের',()=>{from=Math.min(1489,from+12);draw()}),v);
+function draw(){if(!w)return;info.textContent='INVEX COIN: '+w.coins+' | আপনার Enemy: '+w.owned.filter(i=>i[0]==='c').length;v.textContent='';
+for(let k=from;k<from+12&&k<=1500;k++){const id='c'+k,have=w.owned.includes(id),img=el('img');img.src=enemy(k);img.style.cssText='width:100%;border-radius:14px';
+const d=box(img,el('b','#'+k+' '+rare(k)));
+if(have){const a=el('a','PNG নামান');a.href=img.src;a.download='enemy-'+k+'.png';d.append(el('div'),a)}
+else{const b=el('button',price(k)+' কয়েন',()=>ref.update({coins:w.coins-price(k),owned:[...w.owned,id]}));b.disabled=w.coins<price(k);if(b.disabled)b.style.opacity=.5;d.append(b)}v.append(d)}}
+watch(ref,d=>{w=d.data();draw()})}
+
+// ---- Owner কয়েন দেবেন ----
+const oldProfile=profile;
+profile=function(){oldProfile();if(me.email===OWNER)app.append(el('button','👑 কয়েন দিন',giveCoins))};
+function giveCoins(){page('Owner: কয়েন দিন');const id=field('ইউজারের X-Code'),n=field('কত কয়েন (1-100000)');n.type='number';
+add(app,box(id,n,el('button','কয়েন পাঠান',async()=>{const amount=Number(n.value);if(!Number.isInteger(amount)||amount<1||amount>100000)return alert('সঠিক সংখ্যা দিন');
+const s=await db.collection('users').where('xcode','==',id.value.trim().toUpperCase()).get();if(s.empty)return alert('X-Code পাওয়া যায়নি');
+if(!confirm(s.docs[0].data().name+' কে '+amount+' কয়েন দেবেন?'))return;
+await db.doc('wallets/'+s.docs[0].id).update({coins:firebase.firestore.FieldValue.increment(amount)});n.value='';alert('পাঠানো হয়েছে')})))}
+
+// ---- বাজার, রুম, ভল্ট, আপলোড, Owner Panel ----
+const oldHome=home;
+home=function(){oldHome();const g=app.querySelector('.grid');[...g.children].forEach(b=>{if(b.textContent.startsWith('টুর্নামেন্ট'))b.remove()});
+g.append(tile('বাজার','Enemy কেনাবেচা',market),tile('অনলাইন রুম','দুই ফোনে দাবা',room),tile('গোপন নোট','পাসওয়ার্ড দিয়ে',vault),tile('আপলোড','ছবি, ভিডিও, PDF',upload),tile('Achievement','আপনার অর্জন',badges));
+if(me.email===OWNER)g.append(tile('Owner Panel','নিয়ন্ত্রণ',panel));
+const note=box('');app.append(note);watch(db.doc('notice/main'),d=>note.textContent='📢 '+(d.exists?d.data().text:'কোনো ঘোষণা নেই'));
+const req=el('button','',friends);req.hidden=true;app.append(req);watch(db.collection('requests').where('to','==',me.uid),s=>{const c=s.docs.filter(d=>!d.data().ok).length;req.hidden=!c;req.textContent='🔔 '+c+'টি বন্ধু রিকোয়েস্ট'})};
+
+function market(){page('বাজার');const item=field('আপনার Enemy নম্বর'),cost=field('দাম (কয়েন)'),list=el('div');
+add(app,box(item,cost,el('button','বিক্রিতে দিন',async()=>{const id='c'+Number(item.value),p=Number(cost.value);if(!Number.isInteger(p)||p<1||p>100000)return alert('দাম ১-১০০০০০ দিন');
+await db.doc('market/'+me.uid+'_'+id).set({seller:me.uid,item:id,price:p});alert('তালিকায় উঠেছে')})),list);
+watch(db.collection('market').limit(30),s=>{list.textContent='';s.forEach(d=>{const x=d.data(),img=el('img');const label=el('b');art(x.item,img,label);
+const mine=x.seller===me.uid;list.append(box(img,label,el('div',x.price+' কয়েন'),el('button',mine?'তুলে নিন':'কিনুন',()=>mine?d.ref.delete():confirm('কিনবেন?')&&buy(d.ref))))})})}
+function buy(ref){return db.runTransaction(async t=>{const L=(await t.get(ref)).data();if(!L)throw Error('বিক্রি হয়ে গেছে');
+const a=db.doc('wallets/'+me.uid),b=db.doc('wallets/'+L.seller),m=(await t.get(a)).data(),s=(await t.get(b)).data();
+if(m.coins<L.price||m.owned.includes(L.item))throw Error('কয়েন কম, অথবা এটা আপনার আছে');
+t.update(a,{coins:m.coins-L.price,owned:[...m.owned,L.item],deal:ref.id});t.update(b,{coins:s.coins+L.price,owned:s.owned.filter(i=>i!==L.item),deal:ref.id});t.delete(ref)})}
+
+function room(){page('অনলাইন দাবা');const c=field('রুম কোড');
+add(app,box(c,el('button','নতুন প্রাইভেট রুম',async()=>{const id=crypto.randomUUID().slice(0,8).toUpperCase();await db.doc('rooms/'+id).set({host:me.uid,guest:'',moves:[]});online(id)}),
+el('button','কোড দিয়ে যোগ দিন',async()=>{const id=c.value.trim().toUpperCase(),ref=db.doc('rooms/'+id),d=(await ref.get()).data();if(!d)return alert('রুম নেই');
+if(d.host!==me.uid&&d.guest!==me.uid){if(d.guest)return alert('রুম ভর্তি');await ref.update({guest:me.uid})}online(id)})))}
+function online(id){const ref=db.doc('rooms/'+id);ref.get().then(d=>chess(false,{ref,id,white:d.data().host===me.uid}))}
+
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function key(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function vault(){page('গোপন নোট');const pw=field('পাসওয়ার্ড (ভুলে গেলে ফেরত পাবেন না)'),t=field('গোপন লেখা',true),list=el('div'),col=db.collection('users/'+me.uid+'/vault');pw.type='password';
+add(app,box(pw,t,el('button','লক করে সেভ',async()=>{if(pw.value.length<6||!t.value)return alert('কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড ও লেখা দিন');
+const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pw.value,salt),new TextEncoder().encode(t.value));
+await col.add({salt:b64(salt),iv:b64(iv),data:b64(data)});t.value=''})),list);
+watch(col,s=>{list.textContent='';s.docs.forEach((d,i)=>{const x=d.data(),out=el('div');list.append(box('🔒 নোট '+(i+1),out,
+el('button','খুলুন',async()=>{try{out.textContent=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await key(pw.value,un(x.salt)),un(x.data)))}catch(e){alert('পাসওয়ার্ড ভুল')}}),
+el('button','মুছুন',()=>confirm('মুছবেন?')&&d.ref.delete())))})})}
+
+function upload(){page('আপলোড');if(typeof CLOUD==='undefined'||CLOUD==='PASTE')return app.append(box('config.js-এ CLOUD আর PRESET বসান।'));
+const f=el('input'),t=field('শিরোনাম'),s=el('select');f.type='file';f.accept='image/*,video/*,application/pdf';
+[['post','Community'],['doc','Library'],['video','ভিডিও']].forEach(([v,n])=>{const o=el('option',n);o.value=v;s.append(o)});
+const b=el('button','আপলোড করুন',async()=>{const file=f.files[0];if(!file||!t.value.trim())return alert('ফাইল ও শিরোনাম দিন');if(file.size>10e6)return alert('১০ MB-এর ছোট ফাইল দিন');
+b.disabled=true;try{const d=new FormData();d.append('file',file);d.append('upload_preset',PRESET);
+const r=await(await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/auto/upload',{method:'POST',body:d})).json();if(!r.secure_url)throw Error(r.error?.message);
+await db.collection('items').add({type:s.value,title:t.value.trim(),url:r.secure_url,uid:me.uid,name:me.displayName,at:now()});alert('আপলোড হয়েছে')}finally{b.disabled=false}});
+add(app,box('যার লিংক থাকবে সে-ই ফাইল দেখতে পারবে।',f,t,s,b))}
+
+function badges(){page('Achievement');const v=el('div');app.append(v);watch(db.doc('wallets/'+me.uid),d=>{const w=d.data(),n=w.owned.filter(i=>/^[cx]/.test(i)).length;v.textContent='';
+[['প্রথম Enemy',n,1],['শিকারি',n,10],['সংগ্রাহক',n,50],['মাস্টার',n,200],['১০০ কয়েন',w.coins,100],['১০০০ কয়েন',w.coins,1000]].forEach(([name,have,need])=>v.append(box((have>=need?'🏆 ':'🔒 ')+name+' ('+Math.min(have,need)+'/'+need+')')))})}
+
+function panel(){page('Owner Panel');const t=field('সবার জন্য ঘোষণা'),list=el('div');
+add(app,box(t,el('button','ঘোষণা দিন',()=>db.doc('notice/main').set({text:t.value.trim()}))),el('button','👑 কয়েন দিন',giveCoins),
+el('button','পোস্ট সরান',()=>items('post','Community')),el('button','ডকুমেন্ট সরান',()=>items('doc','Library')),el('button','ভিডিও সরান',()=>items('video','ভিডিও')),list);
+watch(db.collection('users').limit(100),s=>{list.textContent='';s.forEach(u=>{if(u.id===me.uid)return;const ref=db.doc('bans/'+u.id),row=box(u.data().name+' | '+u.data().xcode,el('div'));list.append(row);
+ref.get().then(d=>{const b=el('button',d.exists?'ব্যান তুলুন':'ব্যান করুন',async()=>{if(!confirm('নিশ্চিত?'))return;await(d.exists?ref.delete():ref.set({at:now()}));panel()});row.append(b)})})})}
+
+// ---- Owner-এর Enemy ও পূর্ণ প্রোফাইল ----
+async function cloud(file){if(typeof CLOUD==='undefined'||CLOUD==='PASTE')throw Error('config.js-এ CLOUD আর PRESET বসান');
+if(!file||!file.type.startsWith('image/')||file.size>5e6)throw Error('৫ MB-এর ছোট ছবি দিন');
+const d=new FormData();d.append('file',file);d.append('upload_preset',PRESET);const r=await(await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload',{method:'POST',body:d})).json();if(!r.secure_url)throw Error('আপলোড হয়নি');return r.secure_url}
+function art(id,img,label){if(id[0]==='c'){img.src=enemy(Number(id.slice(1)));if(label)label.textContent='Enemy #'+id.slice(1)}else db.doc('enemies/'+id).get().then(d=>{if(d.exists){img.src=d.data().url;if(label)label.textContent=d.data().name}})}
+function thumb(src){const i=el('img');i.src=src||'icon.png';i.style.cssText='width:96px;height:96px;object-fit:cover;border-radius:16px';return i}
+
+const oldPanel=panel;
+panel=function(){oldPanel();app.insertBefore(el('button','➕ নতুন Enemy যোগ করুন',addEnemy),app.children[1])};
+function addEnemy(){page('নতুন Enemy');const name=field('নাম'),cost=field('দাম (১-১০০০০০ কয়েন)'),f=el('input');f.type='file';f.accept='image/*';
+const b=el('button','যোগ করুন',async()=>{const p=Number(cost.value);if(!name.value.trim()||!Number.isInteger(p)||p<1||p>100000)return alert('নাম ও সঠিক দাম দিন');
+b.disabled=true;try{const url=await cloud(f.files[0]);await db.doc('enemies/x'+Date.now()).set({name:name.value.trim(),url,price:p,on:true});name.value=cost.value=f.value='';alert('যোগ হয়েছে')}finally{b.disabled=false}});
+add(app,box('Gemini বা ChatGPT দিয়ে বানানো ছবি বেছে দিন। অন্যের চরিত্র বা লোগো দেবেন না।',f,name,cost,b),el('button','স্পেশাল দোকান দেখুন',special))}
+
+const oldShop=shop;
+shop=function(s){oldShop(s);app.insertBefore(el('button','⭐ স্পেশাল Enemy',special),app.children[1])};
+function special(){page('স্পেশাল Enemy');const info=box(),v=el('div');add(app,info,v);const ref=db.doc('wallets/'+me.uid);let w,list=[];
+function draw(){if(!w)return;info.textContent='INVEX COIN: '+w.coins;v.textContent='';list.forEach(d=>{const x=d.data(),have=w.owned.includes(d.id),boss=me.email===OWNER;if(!x.on&&!boss)return;
+const b=el('button',have?'আপনার আছে':x.price+' কয়েনে কিনুন',()=>ref.update({coins:w.coins-x.price,owned:[...w.owned,d.id]}));b.disabled=have||!x.on||w.coins<x.price;if(b.disabled)b.style.opacity=.5;
+const row=box(thumb(x.url),el('div',x.name),b);if(boss)row.append(el('button',x.on?'বিক্রি বন্ধ':'বিক্রি চালু',()=>d.ref.update({on:!x.on})));v.append(row)})}
+watch(ref,d=>{w=d.data();draw()});watch(db.collection('enemies'),s=>{list=s.docs;draw()})}
+
+profile=async function(){page('আমার প্রোফাইল');const ref=db.doc('users/'+me.uid),u=(await ref.get()).data()||{};
+const pic=thumb(me.photoURL),f=el('input'),name=field('আপনার নাম'),bio=field('নিজের সম্পর্কে লিখুন',true),own=el('div');pic.style.borderRadius='50%';f.type='file';f.accept='image/*';name.value=me.displayName||'';bio.value=u.bio||'';
+const save=el('button','প্রোফাইল সেভ করুন',async()=>{if(!name.value.trim())return alert('নাম দিন');save.disabled=true;try{const photo=f.files[0]?await cloud(f.files[0]):me.photoURL||'';
+await me.updateProfile({displayName:name.value.trim().slice(0,40),photoURL:photo});await ref.set({name:me.displayName,photo,bio:bio.value.slice(0,200)},{merge:true});pic.src=photo||'icon.png';alert('সেভ হয়েছে')}finally{save.disabled=false}});
+add(app,box(pic,el('div','ছবি বদলান'),f,name,bio,save),box('UID: '+me.uid+'\nPlayer Code: P-'+me.uid.slice(-6).toUpperCase()+'\nX-Code: '+code(me.uid),el('div'),el('button','X-Code কপি',()=>navigator.clipboard.writeText(code(me.uid)))),
+el('button','💰 দোকান',()=>shop()),el('button','🛒 বাজার',market),el('button','🏆 Achievement',badges));
+if(me.email===OWNER)app.append(el('button','👑 Owner Panel',panel));
+add(app,el('button','লগআউট',()=>firebase.auth().signOut()),el('h2','আমার সংগ্রহ'),own);
+watch(db.doc('wallets/'+me.uid),d=>{const w=d.data();own.textContent='';own.append(box('INVEX COIN: '+w.coins));w.owned.forEach(id=>{if(!/^[cx]/.test(id))return own.append(box(SHOP[id]?SHOP[id][0]:id));
+const img=thumb(),label=el('div');art(id,img,label);own.append(box(img,label,el('button','বিক্রিতে দিন',async()=>{const p=Number(prompt('কত কয়েনে বিক্রি করবেন?'));if(!Number.isInteger(p)||p<1||p>100000)return;await db.doc('market/'+me.uid+'_'+id).set({seller:me.uid,item:id,price:p});alert('বাজারে উঠেছে')})))})})};
+
+async function see(uid){page('প্রোফাইল');const u=(await db.doc('users/'+uid).get()).data();const w=(await db.doc('wallets/'+uid).get()).data();
+add(app,box(thumb(u.photo),el('h2',u.name),el('div',u.bio||''),el('small',u.xcode+(w?' | সংগ্রহ '+w.owned.length:''))),el('button','চ্যাট',()=>chat(uid)))}

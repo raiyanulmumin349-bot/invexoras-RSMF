@@ -1,0 +1,114 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INVEXORAS CBR</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3b1055">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:radial-gradient(120% 60% at 80% 0,#0c2a6b,#3b1055 65%) fixed #3b1055;color:#e6efff;font:16px/1.55 'Hind Siliguri',sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 96px}
+h1,h2,.hero b,nav button{font-family:'Chakra Petch','Hind Siliguri',sans-serif}h1{font-size:22px;letter-spacing:1px}
+button,input,textarea{font:inherit;border:1px solid #1d4ed8;border-radius:12px;padding:10px 14px;margin:4px 2px;background:#0a1430;color:#e6efff;box-sizing:border-box;max-width:100%}
+input,textarea{width:100%}button{background:linear-gradient(180deg,#1e5eff,#0b2e8f);box-shadow:0 0 14px #1e5eff55}
+.card{background:#081026e6;border:1px solid #17306e;border-radius:18px;padding:14px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.hero{display:flex;gap:14px;align-items:center;border-color:#2f7bff;box-shadow:0 0 28px #1e5eff44}
+.hero img,.av{width:72px;height:72px;border-radius:50%;border:3px solid #2f7bff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{text-align:left;min-height:88px;margin:0;background:#081026;font-size:17px}
+.grid button:first-child{grid-column:span 2;background:linear-gradient(120deg,#123a9e,#081026)}
+small{display:block;color:#8fb4ff;font-size:13px}a{color:#6fd3ff}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#050b1df2;border-top:1px solid #17306e}nav button{flex:1;background:none;border:0;box-shadow:none;font-size:13px}
+
+body{background:linear-gradient(160deg,#3b1055,#7a1f5c 45%,#0f5e59) fixed;color:#fff}
+input,textarea{background:#fff;color:#2a1038;border:2px solid #ffb703}
+button{background:#ffb703;color:#2a1038;border:0;box-shadow:none;font-weight:600}
+.card{background:#ffffff1c;border:1px solid #ffffff40}
+.hero{border:2px solid #ffb703;box-shadow:none}.hero img,.av{border-color:#ffb703}
+.grid button,.grid button:first-child{color:#2a1038;background:#ffb703}
+.grid button:nth-child(2){background:#ff6b8b}.grid button:nth-child(3){background:#4cd9c0}
+.grid button:nth-child(4){background:#c6a4ff}.grid button:nth-child(5){background:#9be15d}
+.grid button:nth-child(6){background:#ff8c42}.grid button:nth-child(7){background:#6ecbff}
+.grid button:nth-child(8){background:#ffe66d}.grid button:nth-child(9){background:#ff9de2}
+.grid small{color:#2a1038}small{color:#ffe3a3}a{color:#7ff5e1}
+nav{background:#2a1038;border-top:3px solid #ffb703}nav button{background:none;color:#fff}
+.grid button:nth-child(10){background:#80ed99}.grid button:nth-child(11){background:#f4a261}
+.grid button:nth-child(12){background:#a0c4ff}.grid button:nth-child(13){background:#ffadad}.grid button:nth-child(14){background:#fdffb6}
+.card:nth-of-type(4n+1){border-left:6px solid #ffb703}.card:nth-of-type(4n+2){border-left:6px solid #ff6b8b}
+.card:nth-of-type(4n+3){border-left:6px solid #4cd9c0}.card:nth-of-type(4n){border-left:6px solid #c6a4ff}
+h2{color:#ffe66d}h1{color:#4cd9c0}select{font:inherit;padding:10px;border-radius:12px;width:100%}
+</style></head><body><main><h1>INVEXORAS CBR</h1><div id="app">লোড হচ্ছে...</div></main><nav hidden></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const app=document.getElementById('app'),nav=document.querySelector('nav');
+let db,me,subs=[],installer;
+const SHOP={frame_blue:['ফিরোজা ফ্রেম (Rare)',40],title_pro:['Pro Player টাইটেল (Epic)',100],medal_legend:['Legend মেডেল (Legendary)',200]};
+function el(tag,text,fn){const e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=()=>Promise.resolve().then(fn).catch(err=>alert('হয়নি: '+err.message));return e}
+function add(p,...k){p.append(...k);return p}
+function box(...k){const d=el('div');d.className='card';return add(d,...k)}
+function field(h,big){const i=el(big?'textarea':'input');i.placeholder=h;return i}
+function watch(q,fn){subs.push(q.onSnapshot(fn,e=>alert(e.message)))}
+const now=()=>firebase.firestore.FieldValue.serverTimestamp();
+const code=u=>'X-'+u.slice(0,8).toUpperCase();
+function clear(){subs.forEach(u=>u());subs=[];app.textContent=''}
+function page(t){clear();add(app,el('h2',t))}
+function tile(n,s,f){const b=el('button',n,f);b.append(el('small',s));return b}
+
+function home(){clear();const img=el('img');img.src=me.photoURL||'icon.png';const info=add(el('div'),el('b',me.displayName),el('small',code(me.uid)));const coin=el('small','');info.append(coin);
+const hero=box(img,info);hero.classList.add('hero');
+watch(db.doc('wallets/'+me.uid),d=>{if(d.exists){coin.textContent='INVEX COIN: '+d.data().coins;img.style.borderColor=d.data().owned.includes('frame_blue')?'#4cd9c0':'#ffb703'}});
+const g=el('div');g.className='grid';add(g,tile('গেমিং সেন্টার','দাবা ও রঙ কার্ড',()=>game()),
+tile('Messenger','বন্ধু ও চ্যাট',friends),tile('Community','পোস্ট ও আলোচনা',()=>items('post','Community')),
+tile('My Notes','ব্যক্তিগত লেখা',notes),tile('Library','ডকুমেন্ট',()=>items('doc','Library')),
+tile('ভিডিও','YouTube লিংক',()=>items('video','ভিডিও')),tile('টুর্নামেন্ট','রেজিস্ট্রেশন',()=>items('tour','টুর্নামেন্ট')),
+tile('Collection','কয়েন ও সংগ্রহ',shop),tile('Ranking','Top Collectors',rank));
+add(app,hero,g);if(installer)app.append(el('button','অ্যাপ ইনস্টল করুন',()=>installer.prompt()))}
+
+function profile(){page('আমার প্রোফাইল');const img=el('img');img.className='av';img.src=me.photoURL||'icon.png';const own=el('div');
+add(app,box(img,el('h2',me.displayName),el('div','UID: '+me.uid),el('div','Player Code: P-'+me.uid.slice(-6).toUpperCase()),el('div','X-Code: '+code(me.uid)),own,
+el('button','X-Code কপি',()=>navigator.clipboard.writeText(code(me.uid))),el('button','লগআউট',()=>firebase.auth().signOut())));
+watch(db.doc('wallets/'+me.uid),d=>{own.textContent=d.exists?'সংগ্রহ: '+(d.data().owned.map(i=>SHOP[i][0]).join(', ')||'এখনো কিছু নেই'):''})}
+
+function shop(){page('Collection ও কয়েন');const ref=db.doc('wallets/'+me.uid),v=el('div');app.append(v);
+watch(ref,d=>{if(!d.exists)return;const w=d.data();v.textContent='';v.append(box('INVEX COIN: '+w.coins,el('small','কয়েনের কোনো টাকার মূল্য নেই।')),
+el('button','দৈনিক ২০ কয়েন নিন',()=>ref.update({coins:w.coins+20,last:now()}).catch(()=>alert('২৪ ঘণ্টা পর আবার নিতে পারবেন।'))));
+Object.entries(SHOP).forEach(([id,[n,p]])=>{const have=w.owned.includes(id),b=el('button',have?'আপনার আছে':p+' কয়েনে নিন',()=>ref.update({coins:w.coins-p,owned:[...w.owned,id]}));b.disabled=have||w.coins<p;if(b.disabled)b.style.opacity=.5;v.append(box(el('b',n),el('div'),b))})})}
+
+function rank(){page('Top Collectors');const v=el('div');app.append(v);
+watch(db.collection('wallets').orderBy('coins','desc').limit(50),s=>{v.textContent='';s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.owned.length-a.owned.length||b.coins-a.coins).forEach((w,i)=>{const n=el('b',code(w.id));db.doc('users/'+w.id).get().then(u=>{if(u.exists)n.textContent=u.data().name});v.append(box((i+1)+'. ',n,el('small','সংগ্রহ '+w.owned.length+' | কয়েন '+w.coins)))})})}
+
+function friends(){page('Messenger');const id=field('বন্ধুর X-Code দিন'),list=el('div');
+add(app,box(id,el('button','রিকোয়েস্ট পাঠান',async()=>{const s=await db.collection('users').where('xcode','==',id.value.trim().toUpperCase()).get();
+if(s.empty||s.docs[0].id===me.uid)return alert('এই X-Code পাওয়া যায়নি');const to=s.docs[0].id;await db.doc('requests/'+me.uid+'_'+to).set({from:me.uid,to,ok:false});id.value='';alert('পাঠানো হয়েছে')})),list);
+const got={};['from','to'].forEach(side=>watch(db.collection('requests').where(side,'==',me.uid),s=>{got[side]=s.docs;list.textContent='';
+Object.values(got).flat().forEach(d=>{const r=d.data(),other=r.from===me.uid?r.to:r.from,n=el('b',code(other)),row=box(n,el('div'));
+db.doc('users/'+other).get().then(u=>{if(u.exists)n.textContent=u.data().name});
+if(r.ok)row.append(el('button','চ্যাট',()=>chat(other)));else if(r.to===me.uid)row.append(el('button','গ্রহণ',()=>d.ref.update({ok:true})));else row.append(el('small','অপেক্ষায়'));
+row.append(el('button','প্রোফাইল',()=>see(other)),el('button','সরান',()=>d.ref.delete()));list.append(row)})}))}
+
+function chat(o){page('চ্যাট');const col=db.collection('chats/'+[me.uid,o].sort().join('_')+'/messages'),list=el('div'),t=field('মেসেজ');
+add(app,list,t,el('button','পাঠান',()=>{const text=t.value.trim();if(!text)return;t.value='';return col.add({uid:me.uid,text,at:now()})}));
+watch(col.orderBy('at').limitToLast(100),s=>{list.textContent='';s.forEach(d=>{const m=box(d.data().text);if(d.data().uid===me.uid)m.style.cssText='margin-left:48px;background:#10307a';list.append(m)})})}
+
+function items(type,title){page(title);const t=field(type==='tour'?'টুর্নামেন্টের নাম ও সময়':'লিখুন',true),u=field('লিংক (https://), ইচ্ছা হলে'),list=el('div'),boss=me.email===OWNER;
+if(type!=='tour'||boss)app.append(box(t,u,el('button','প্রকাশ করুন',async()=>{if(!t.value.trim())return;await db.collection('items').add({type,title:t.value.trim(),url:u.value.trim(),uid:me.uid,name:me.displayName,at:now()});t.value=u.value=''})));
+app.append(list);watch(db.collection('items').orderBy('at','desc').limit(100),s=>{list.textContent='';s.docs.filter(d=>d.data().type===type).forEach(d=>{const x=d.data(),row=box(el('b',x.name),el('div',x.title));
+if(x.url&&x.url.startsWith('https://')){const a=el('a','লিংক খুলুন');a.href=x.url;a.target='_blank';a.rel='noopener';row.append(a)}
+if(type==='tour'){const p=d.ref.collection('players'),n=el('small','');row.append(n,el('button','যোগ দিন',()=>p.doc(me.uid).set({name:me.displayName})));watch(p,q=>n.textContent='খেলোয়াড়: '+q.docs.map(z=>z.data().name).join(', '))}
+if(boss||x.uid===me.uid)row.append(el('button','মুছুন',()=>confirm('মুছবেন?')&&d.ref.delete()));list.append(row)})})}
+
+function notes(){page('My Notes');const col=db.collection('users/'+me.uid+'/notes'),t=field('নিজের কথা লিখে রাখুন',true),list=el('div');let ref=null;
+add(app,box(t,el('button','সেভ',async()=>{if(!t.value.trim())return;await(ref||col.doc()).set({text:t.value});ref=null;t.value=''})),list);
+watch(col,s=>{list.textContent='';s.forEach(d=>list.append(box(el('div',d.data().text),el('button','সম্পাদনা',()=>{ref=d.ref;t.value=d.data().text;scrollTo(0,0)}),el('button','মুছুন',()=>confirm('মুছবেন?')&&d.ref.delete()))))})}
+</script>
+<script src="games.js"></script>
+<script>
+[['হোম',home],['গেম',()=>game()],['চ্যাট',friends],['প্রোফাইল',profile]].forEach(([n,f])=>nav.append(el('button',n,f)));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if(firebaseConfig.apiKey==='PASTE')app.textContent='config.js ফাইলে Firebase config বসান।';
+else{firebase.initializeApp(firebaseConfig);db=firebase.firestore();
+firebase.auth().onAuthStateChanged(async u=>{me=u;clear();nav.hidden=!u;
+if(!u){app.append(el('button','Google দিয়ে প্রবেশ করুন',()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())));return}
+try{await db.doc('users/'+u.uid).set({name:u.displayName||'Player',photo:u.photoURL||'',xcode:code(u.uid)},{merge:true});
+const w=db.doc('wallets/'+u.uid);if(!(await w.get()).exists)await w.set({coins:50,owned:[],last:now()})}catch(e){alert(e.message)}home()})}
+</script></body></html>
