@@ -1,5 +1,11 @@
-// শুধু এই ফাইলে নিজের তথ্য বসান
-const firebaseConfig={apiKey:"PASTE",authDomain:"PASTE",projectId:"PASTE",appId:"PASTE"};
-const OWNER="YOUR_EMAIL@gmail.com";
-// ফাইল আপলোডের জন্য (Cloudinary)
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBTip7jXnOP39NyO2fvbLO86HFi7zfKgQE",
+  authDomain: "invexoras-cbr.firebaseapp.com",
+  projectId: "invexoras-cbr",
+  storageBucket: "invexoras-cbr.firebasestorage.app",
+  messagingSenderId: "136013473340",
+  appId: "1:136013473340:web:2149576cdd27c45e54c539",
+  measurementId: "G-C6P9SZNGVV"
+};const OWNER="raiyanulmumin349"@gmail.com";
 const CLOUD="PASTE", PRESET="PASTE";
