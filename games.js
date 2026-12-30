@@ -60,31 +60,44 @@ function ludo(cpu,who){page('Ludo');
 const P='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(s=>s.split(',').map(Number));
 const COL=['#e63946','#2a9d4b','#f4b400','#1d7ed6'],NAME=['লাল','সবুজ','হলুদ','নীল'],SAFE=[0,8,13,21,26,34,39,47];
 const H=[i=>[i+1,7],i=>[7,i+1],i=>[13-i,7],i=>[7,13-i]],BASE=[[1,1],[10,1],[10,10],[1,10]];
-const pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,dice=0,over='';
-const cv=canvas(450),info=box(),btns=el('div');add(app,info,cv,btns);const g=cv.getContext('2d');
-const can=(p,k)=>{const v=pos[p][k];return v<0?dice===6:v+dice<=56};
+const pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,dice=0,busy=false,over='',ok=[];
+const info=box(),cv=canvas(450),g=cv.getContext('2d'),D=[];
+const rowT=el('div'),rowB=el('div');for(const r of [rowT,rowB])r.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';
+[0,1,2,3].forEach(p=>{const d=el('canvas');d.width=d.height=80;const w=el('div');w.style.cssText='text-align:center;font-weight:bold';w.append(d,el('div',NAME[p]+(cpu&&p?' (কম্পিউটার)':'')));
+d.style.cssText='width:72px;height:72px;border-radius:16px;touch-action:manipulation';d.onclick=()=>{if(who[t]===p&&!(cpu&&p))roll()};D[p]={d,w,v:1}});
+rowT.append(D[0].w,D[1].w);rowB.append(D[3].w,D[2].w);add(app,info,rowT,cv,rowB);
+function face(p){const {d,v}=D[p],c=d.getContext('2d'),on=who[t]===p&&!over;c.fillStyle=on?COL[p]:'#777';c.fillRect(0,0,80,80);
+c.fillStyle='#fff';c.fillRect(8,8,64,64);c.fillStyle=COL[p];const m={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
+for(const i of m){c.beginPath();c.arc(22+(i%3)*18,22+(i/3|0)*18,6,0,7);c.fill()}
+D[p].w.style.opacity=who.includes(p)?(on?1:.45):.15;d.style.boxShadow=on?'0 0 18px 4px '+COL[p]:'none'}
 const abs=(p,v)=>(v+p*13)%52;
+function xy(p,k){const v=pos[p][k];let x,y;if(v<0){x=BASE[p][0]+(k%2)*2+.5;y=BASE[p][1]+(k>>1)*2+.5}else if(v===56){x=6.3+k*.45;y=6.3+p*.45}else{[x,y]=v<51?P[abs(p,v)]:H[p](v-51);x+=(k-1.5)*.1}return[x*30+15,y*30+15]}
 function paint(){g.fillStyle='#fffaf0';g.fillRect(0,0,450,450);
-BASE.forEach(([x,y],p)=>{g.fillStyle=COL[p];g.fillRect((x-1)*30,(y-1)*30,180,180)});
-g.strokeStyle='#999';g.lineWidth=1;P.forEach(([x,y],i)=>{g.fillStyle=i%13===0?COL[i/13]:SAFE.includes(i)?'#ccc':'#fff';g.fillRect(x*30,y*30,30,30);g.strokeRect(x*30,y*30,30,30)});
+BASE.forEach(([x,y],p)=>{g.fillStyle=COL[p];g.fillRect((x-1)*30,(y-1)*30,180,180);g.fillStyle='#fff';g.fillRect(x*30,y*30,120,120)});
+g.lineWidth=1;P.forEach(([x,y],i)=>{g.fillStyle=i%13===0?COL[i/13]:SAFE.includes(i)?'#bbb':'#fff';g.fillRect(x*30,y*30,30,30);g.strokeStyle='#999';g.strokeRect(x*30,y*30,30,30)});
 H.forEach((f,p)=>{for(let i=0;i<5;i++){const [x,y]=f(i);g.fillStyle=COL[p];g.fillRect(x*30+1,y*30+1,28,28)}});
-who.forEach(p=>pos[p].forEach((v,k)=>{let x,y;if(v<0){x=BASE[p][0]+(k%2)*2+.5;y=BASE[p][1]+(k>>1)*2+.5}else if(v===56){x=6.3+k*.45;y=6.3+p*.45}else{[x,y]=v<51?P[abs(p,v)]:H[p](v-51);x+=(k-1.5)*.08}
-const X=x*30+15,Y=y*30+15;disc(g,X,Y,11,COL[p]);g.fillStyle='#fff';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText(k+1,X,Y+5)}))}
-function next(){if(dice!==6)t=(t+1)%who.length;dice=0;show()}
-function move(k){const p=who[t];pos[p][k]=pos[p][k]<0?0:pos[p][k]+dice;const v=pos[p][k];
-if(v<51&&!SAFE.includes(abs(p,v)))who.forEach(q=>{if(q!==p)pos[q]=pos[q].map(w=>w>=0&&w<51&&abs(q,w)===abs(p,v)?-1:w)});
-if(pos[p].every(w=>w===56)){over=NAME[p]+' জিতেছে!';reward(40)}next()}
-function roll(){dice=1+(Math.random()*6|0);show()}
-function show(){paint();btns.textContent='';const p=who[t],bot=cpu&&p!==0;
-info.textContent=over||NAME[p]+' এর পালা'+(dice?' | ডাইস: '+dice:'');
-if(over)return btns.append(el('button','আবার খেলুন',()=>ludo(cpu,who)));
-const ok=[0,1,2,3].filter(k=>dice&&can(p,k));
-const later=f=>setTimeout(()=>{if(cv.isConnected)f()},700);
-if(bot)return later(()=>!dice?roll():ok.length?move(ok.sort((a,b)=>pos[p][b]-pos[p][a])[0]):next());
-if(!dice)btns.append(el('button','🎲 ডাইস ফেলুন',roll));
-else if(ok.length)ok.forEach(k=>btns.append(el('button','গুটি '+(k+1),()=>move(k))));
-else btns.append(el('button','চাল নেই, পরের জন',next))}
-show()}
+who.forEach(p=>pos[p].forEach((v,k)=>{const [x,y]=xy(p,k);disc(g,x,y,11,COL[p]);
+if(p===who[t]&&ok.includes(k)){g.strokeStyle='#111';g.lineWidth=3;g.setLineDash([5,4]);g.beginPath();g.arc(x,y,16,0,7);g.stroke();g.setLineDash([])}}));
+[0,1,2,3].forEach(face)}
+const say=s=>info.textContent=over||NAME[who[t]]+' এর পালা: '+s;
+const wait=(ms,f)=>setTimeout(()=>{if(cv.isConnected)f()},ms);
+function turn(){ok=[];paint();say('ছক্কায় চাপুন');if(cpu&&who[t])wait(600,roll)}
+function next(){if(dice!==6)t=(t+1)%who.length;dice=0;busy=false;turn()}
+function roll(){if(busy||over)return;busy=true;const p=who[t];let n=0;
+(function spin(){if(!cv.isConnected)return;D[p].v=1+(Math.random()*6|0);face(p);D[p].d.style.transform='rotate('+(n<9?n*40:0)+'deg)';
+if(n++<9)return setTimeout(spin,70);dice=D[p].v;
+ok=[0,1,2,3].filter(k=>pos[p][k]<0?dice===6:pos[p][k]+dice<=56);paint();
+if(!ok.length){say(dice+' উঠেছে, চাল নেই');return wait(900,next)}
+if(cpu&&p)return wait(500,()=>move(ok.sort((a,b)=>pos[p][b]-pos[p][a])[0]));
+if(ok.length===1)return wait(400,()=>move(ok[0]));
+say(dice+' উঠেছে, গুটিতে চাপুন')})()}
+function move(k){const p=who[t];let steps=pos[p][k]<0?1:dice;ok=[];
+(function hop(){if(!cv.isConnected)return;pos[p][k]++;paint();if(--steps>0)return setTimeout(hop,160);
+const v=pos[p][k];if(v<51&&!SAFE.includes(abs(p,v)))who.forEach(q=>{if(q!==p)pos[q]=pos[q].map(w=>w>=0&&w<51&&abs(q,w)===abs(p,v)?-1:w)});
+if(pos[p].every(w=>w===56)){over=NAME[p]+' জিতেছে! 🏆';paint();say('');return reward(40)}paint();wait(350,next)})()}
+cv.onclick=e=>{const p=who[t];if(!ok.length||(cpu&&p))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*450/r.width,y=(e.clientY-r.top)*450/r.height;
+const best=ok.map(k=>{const [a,b]=xy(p,k);return[Math.hypot(a-x,b-y),k]}).sort((a,b)=>a[0]-b[0])[0];if(best[0]<34)move(best[1])};
+turn()}
 
 function carrom(){page('Carrom');const info=box(),cv=canvas(360),g=cv.getContext('2d');add(app,info,cv,el('button','নতুন খেলা',carrom));
 const mk=(x,y,col,r=9)=>({x,y,vx:0,vy:0,col,r});const coins=[mk(180,180,'#d62828')];
