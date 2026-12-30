@@ -8,4 +8,4 @@ const firebaseConfig = {
   measurementId: "G-C6P9SZNGVV"
 };
 const OWNER="raiyanulmumin349@gmail.com";
-const CLOUD="PASTE", PRESET="PASTE";
+const CLOUD="kfvoaqha", PRESET="vexoras_upload";
