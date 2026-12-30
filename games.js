@@ -324,3 +324,65 @@ addEnemy=function(){oldAdd();const f=el('input'),p=field('সবগুলোর 
 const b=el('button','সব একসাথে যোগ করুন',async()=>{const price=Number(p.value);if(!Number.isInteger(price)||price<1||price>100000||!f.files.length)return alert('ছবি ও দাম দিন');
 b.disabled=true;let n=0;try{for(const file of f.files){const url=await cloud(file);await db.doc('enemies/x'+Date.now()).set({name:file.name.replace(/\.[^.]+$/,''),url,price,on:true});info.textContent=(++n)+'/'+f.files.length+' যোগ হয়েছে'}}finally{b.disabled=false}});
 add(app,box('একসাথে অনেক ছবি',f,p,b,info))};
+
+// ---- হালকা ডিজাইন: সার্চ, বন্ধু, চ্যাট, পোস্ট, প্রোফাইল ----
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+body.lt{background:#f0f2f5;color:#111}body.lt .card{background:#fff;border:0!important;color:#111;box-shadow:0 1px 3px #0002}
+body.lt h2,body.lt h1{color:#0d8f66}body.lt small{color:#65676b}body.lt input,body.lt textarea{background:#f0f2f5;border:1px solid #ccd0d5;color:#111;border-radius:24px}
+body.lt button{background:#e4e6eb;color:#111}body.lt button.go{background:#12a36d;color:#fff}
+.row{display:flex;align-items:center;gap:12px;padding:10px;background:#fff;border-radius:14px;margin:4px 0}.row .mid{flex:1;min-width:0}.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .row img.dp,img.dp{width:48px;height:48px;border-radius:50%;object-fit:cover;border:0;flex:none}
+.bub{max-width:78%;width:fit-content;background:#fff;padding:8px 12px;border-radius:14px;margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}.bub.my{margin-left:auto;background:#d9fdd3}
+.send{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px;background:#f0f2f5}`}));
+const lastClear=clear;clear=function(){lastClear();document.body.classList.remove('lt')};
+function light(title){page(title);document.body.classList.add('lt')}
+const cache={};const user=id=>cache[id]||(cache[id]=db.doc('users/'+id).get().then(d=>d.data()||{name:'ইউজার'}));
+function dp(src){const i=el('img');i.className='dp';i.src=src||'icon.png';return i}
+function person(uid,sub,...btns){const i=dp(),n=el('b','...'),s=el('small',sub||''),mid=add(el('div'),n,s);mid.className='mid';const r=add(el('div'),i,mid,...btns);r.className='row';
+user(uid).then(u=>{i.src=u.photo||'icon.png';n.textContent=u.name;if(!sub)s.textContent=u.xcode||''});i.onclick=mid.onclick=()=>see(uid);return r}
+function go(t,f){const b=el('button',t,f);b.className='go';return b}
+async function relation(uid){for(const id of [me.uid+'_'+uid,uid+'_'+me.uid]){const s=await db.collection('requests').where(id.startsWith(me.uid+'_')?'from':'to','==',me.uid).get();const d=s.docs.find(x=>x.id===id);if(d)return d}return null}
+async function addFriend(uid){if(await relation(uid))return alert('আগেই রিকোয়েস্ট বা বন্ধুত্ব আছে');await db.doc('requests/'+me.uid+'_'+uid).set({from:me.uid,to:uid,ok:false});alert('রিকোয়েস্ট পাঠানো হয়েছে')}
+
+async function search(){light('খুঁজুন');const q=field('🔍 নাম বা X-Code লিখুন'),list=el('div');add(app,q,list);
+const all=(await db.collection('users').limit(300).get()).docs.filter(d=>d.id!==me.uid);
+const draw=()=>{const k=q.value.trim().toLowerCase();list.textContent='';all.filter(d=>(d.data().name+' '+d.data().xcode).toLowerCase().includes(k)).slice(0,30).forEach(d=>list.append(person(d.id,'',go('যোগ করুন',()=>addFriend(d.id)))))};q.oninput=draw;draw()}
+
+friends=function(){light('চ্যাট ও বন্ধু');const q=field('🔍 বন্ধু খুঁজুন'),req=el('div'),list=el('div'),got={};add(app,q,go('+ নতুন বন্ধু খুঁজুন',search),req,list);
+const filter=()=>[...list.children].forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none');q.oninput=filter;
+['from','to'].forEach(side=>watch(db.collection('requests').where(side,'==',me.uid),s=>{got[side]=s.docs;req.textContent='';list.textContent='';
+Object.values(got).flat().forEach(d=>{const r=d.data(),o=r.from===me.uid?r.to:r.from;
+if(r.ok){const row=person(o,'মেসেজ করতে 💬 চাপুন',go('💬',()=>chat(o)));list.append(row)}
+else if(r.to===me.uid)req.append(person(o,'বন্ধু রিকোয়েস্ট',go('গ্রহণ',()=>d.ref.update({ok:true})),el('button','✕',()=>d.ref.delete())));
+else req.append(person(o,'অপেক্ষায় আছে',el('button','বাতিল',()=>d.ref.delete())))})}))};
+
+chat=function(o){light('');app.textContent='';nav.style.display='none';
+const list=el('div'),t=field('মেসেজ লিখুন'),col=db.collection('chats/'+[me.uid,o].sort().join('_')+'/messages');list.style.paddingBottom='70px';
+const send=go('➤',()=>{const text=t.value.trim();if(!text)return;t.value='';return col.add({uid:me.uid,text,at:now()})}),bar=add(el('div'),t,send);bar.className='send';
+add(app,person(o,'প্রোফাইল দেখতে চাপুন',el('button','✕',friends)),list,bar);
+watch(col.orderBy('at').limitToLast(100),s=>{list.textContent='';s.forEach(d=>{const x=d.data(),b=el('div',x.text);b.className=x.uid===me.uid?'bub my':'bub';if(x.at)b.append(el('small',x.at.toDate().toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'})));list.append(b)});scrollTo(0,document.body.scrollHeight)})};
+
+see=async function(uid){light('প্রোফাইল');const u=(await db.doc('users/'+uid).get()).data(),w=(await db.doc('wallets/'+uid).get()).data()||{owned:[]},mine=uid===me.uid;
+const pic=dp(u.photo);pic.style.cssText='width:110px;height:110px';const cover=add(box(pic,el('h2',u.name),el('div',u.bio||''),el('small',u.xcode+' | সংগ্রহ '+w.owned.length)));cover.style.textAlign='center';
+if(mine)cover.append(go('✏️ প্রোফাইল বদলান',()=>profile()));else cover.append(go('➕ বন্ধু যোগ',()=>addFriend(uid)),el('button','💬 মেসেজ',async()=>{const r=await relation(uid);r&&r.data().ok?chat(uid):alert('আগে বন্ধু হতে হবে')}));
+const show=u.show||[],g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';add(app,cover,el('h2','কালেকশন'),g);
+if(!w.owned.length)g.append(el('small','এখনো কিছু নেই'));
+[...w.owned].sort((a,b)=>show.includes(b)-show.includes(a)).forEach(id=>{const img=el('img'),name=el('small',SHOP[id]?SHOP[id][0]:'');img.style.cssText='width:100%;border-radius:12px;border:0;height:auto';const c=box(img,name);c.style.margin='0';if(show.includes(id))c.prepend(el('div','⭐'));
+if(/^[cx]/.test(id))art(id,img,name);else img.remove();
+if(mine)c.append(el('button',show.includes(id)?'সরান':'⭐ সামনে',async()=>{await db.doc('users/'+uid).set({show:show.includes(id)?show.filter(x=>x!==id):[...show,id].slice(-6)},{merge:true});see(uid)}));g.append(c)})};
+
+feed=function(){light('Community');const t=field('আপনার মনে কী আছে?'),f=el('input'),list=el('div');f.type='file';f.accept='image/*';let inner=[];
+const send=go('পোস্ট করুন',async()=>{const file=f.files[0],text=t.value.trim();if(!file&&!text)return;send.disabled=true;try{const url=file?await cloud(file):'';await db.collection('items').add({type:'post',title:text,url,uid:me.uid,name:me.displayName,at:now()});t.value=f.value=''}finally{send.disabled=false}});
+const top=add(el('div'),dp(me.photoURL),t);top.className='row';add(app,box(top,f,send),list);
+watch(db.collection('items').orderBy('at','desc').limit(60),s=>{inner.forEach(x=>x());inner=[];list.textContent='';
+s.docs.filter(d=>d.data().type==='post').slice(0,20).forEach(d=>{const x=d.data(),likes=d.ref.collection('likes'),cm=d.ref.collection('comments');let liked=false;
+const card=box(person(x.uid,x.at?x.at.toDate().toLocaleDateString('bn-BD'):'এইমাত্র'),el('div',x.title));
+if(x.url&&x.url.startsWith('https://res.cloudinary.com/')){const i=el('img');i.src=x.url;i.style.cssText='width:100%;height:auto;border:0;border-radius:8px';card.append(i)}
+const lb=el('button','👍 লাইক',()=>liked?likes.doc(me.uid).delete():likes.doc(me.uid).set({at:now()})),cl=el('div'),ci=field('কমেন্ট লিখুন');
+const area=add(el('div'),cl,ci,go('পাঠান',async()=>{const text=ci.value.trim();if(!text)return;ci.value='';await cm.add({uid:me.uid,name:me.displayName,text,at:now()})}));area.hidden=true;
+const cb=el('button','💬 কমেন্ট',()=>{area.hidden=!area.hidden});add(card,lb,cb);
+if(x.uid===me.uid||me.email===OWNER)card.append(el('button','🗑',()=>confirm('মুছবেন?')&&d.ref.delete()));card.append(area);list.append(card);
+const a=likes.onSnapshot(q=>{liked=q.docs.some(z=>z.id===me.uid);lb.textContent='👍 '+(q.size||'')+' লাইক';lb.style.color=liked?'#1877f2':''},()=>{}),
+b=cm.orderBy('at').limitToLast(20).onSnapshot(q=>{cb.textContent='💬 '+(q.size||'')+' কমেন্ট';cl.textContent='';q.forEach(z=>{const n=el('div',z.data().name+': '+z.data().text);n.className='bub';n.style.background='#f0f2f5';cl.append(n)})},()=>{});inner.push(a,b);subs.push(a,b)})})};
+
+const lastHome=home;home=function(){lastHome();const s=el('button','🔍 মানুষ খুঁজুন',search),m=el('button','👤 আমার প্রোফাইল ও কালেকশন',()=>see(me.uid));s.style.width=m.style.width='100%';app.prepend(s,m)};
