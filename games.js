@@ -411,3 +411,48 @@ if(m.coins<L.price||m.owned.includes(L.item))throw Error('কয়েন কম
 rank=function(days){days=days||7;light('🏆 লিডারবোর্ড');const list=el('div');add(app,...[['সাপ্তাহিক',7],['মাসিক',30],['বার্ষিক',365]].map(([n,d])=>(d===days?go:(t,f)=>el('button',t,f))(n,()=>rank(d))),el('small','এই সময়ে কেনা কালেকশনের মোট দাম, যা এখনো নিজের কাছে আছে'),list);
 db.collection('buys').where('at','>=',new Date(Date.now()-days*864e5)).get().then(async s=>{const sum={},own={};for(const d of s.docs){const x=d.data(),id=d.id.slice(x.uid.length+1);own[x.uid]=own[x.uid]||((await db.doc('wallets/'+x.uid).get()).data()||{owned:[]}).owned;if(own[x.uid].includes(id))sum[x.uid]=(sum[x.uid]||0)+x.price}
 const top=Object.entries(sum).sort((a,b)=>b[1]-a[1]).slice(0,20);if(!top.length)list.append(el('div','এখনো কেউ নেই'));top.forEach(([u,v],i)=>list.append(person(u,(['🥇','🥈','🥉'][i]||'#'+(i+1))+' মূল্য '+v)))})};
+
+// ---- নতুন রঙ কার্ড (৪-৬ জন) ----
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.uc{width:58px;height:86px;border-radius:12px;border:4px solid #fff!important;font:800 22px sans-serif;color:#fff!important;padding:0;margin:3px;box-shadow:0 4px 10px #0007;transition:transform .2s;flex:none}
+.table{background:radial-gradient(#1f8a5b,#0b3d2a);border-radius:24px;padding:14px;text-align:center;margin:8px 0}
+.seat{display:inline-block;padding:6px 10px;margin:3px;border-radius:12px;background:#0006;color:#fff;font-size:13px}.seat.on{background:#ffb703;color:#111;transform:scale(1.1)}
+.card,.grid button{backdrop-filter:blur(10px)}button{transition:transform .15s}button:active{transform:scale(.94)}#app{animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(10px)}}`}));
+function uno(N){page('রঙ কার্ড: '+N+' জন');const HEX={r:'#e63946',b:'#1d7ed6',g:'#2a9d4b',y:'#e9a100',w:'#222'};
+let deck=[];const fill=()=>{for(const c of 'rbgy')for(const v of [0,1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9,'⊘','⊘','⇄','⇄','+2','+2'])deck.push({c,v});for(let i=0;i<4;i++)deck.push({c:'w',v:'★'},{c:'w',v:'+4'});deck.sort(()=>Math.random()-.5)};
+const take=()=>{if(!deck.length)fill();return deck.pop()};fill();
+const hands=Array.from({length:N},()=>Array.from({length:7},take));let top=take();while(top.c==='w'||typeof top.v!=='number')top=take();
+let color=top.c,turn=0,dir=1,end='',pick=null,msg='আপনার পালা';const v=el('div');app.append(v);
+const fit=x=>x.c==='w'||x.c===color||x.v===top.v;const nx=k=>(turn+dir*k+N*4)%N;
+function face(x,f){const b=el('button',String(x.v),f);b.className='uc';b.style.background=x.c==='w'?'conic-gradient(#e63946,#e9a100,#2a9d4b,#1d7ed6,#e63946)':HEX[x.c];return b}
+function play(p,i,col){const x=hands[p].splice(i,1)[0];top=x;color=x.c==='w'?col:x.c;msg='';
+if(!hands[p].length){end=p===0?'🏆 আপনি জিতেছেন!':'খেলোয়াড় '+(p+1)+' জিতেছে';if(p===0)reward(25);return draw()}
+let step=1;if(x.v==='⇄')dir=-dir;if(x.v==='⊘')step=2;const n=x.v==='+2'?2:x.v==='+4'?4:0;if(n){for(let k=0;k<n;k++)hands[nx(1)].push(take());step=2}
+if(hands[p].length===1)msg=(p?'খেলোয়াড় '+(p+1):'আপনি')+': শেষ কার্ড!';turn=nx(step);next()}
+function next(){draw();if(turn&&!end)setTimeout(bot,900)}
+function bot(){if(!v.isConnected||end||!turn)return;const h=hands[turn],i=h.findIndex(fit);
+if(i<0){const c=take();h.push(c);if(!fit(c)){turn=nx(1);return next()}return play(turn,h.length-1,'rbgy'[Math.random()*4|0])}
+const best=['r','b','g','y'].sort((a,b)=>h.filter(z=>z.c===b).length-h.filter(z=>z.c===a).length)[0];play(turn,i,best)}
+function draw(){v.textContent='';const t=el('div');t.className='table';
+hands.forEach((h,p)=>{if(!p)return;const s=el('span','🤖 '+(p+1)+' | 🂠 '+h.length);s.className='seat'+(turn===p?' on':'');t.append(s)});
+const back=el('button','তুলুন',()=>{if(turn||end||pick!==null)return;const c=take();hands[0].push(c);if(fit(c)){msg='তোলা কার্ডটা দিতে পারেন';draw()}else{turn=nx(1);next()}});back.className='uc';back.style.cssText='background:#111;font-size:14px';
+const mid=add(el('div'),back,face(top));const dot=el('div','চলতি রঙ');dot.style.cssText='background:'+HEX[color]+';color:#fff;border-radius:20px;padding:4px';
+add(t,mid,dot,el('div',end||(turn?'খেলোয়াড় '+(turn+1)+' ভাবছে...':msg||'আপনার পালা')));v.append(t);
+if(end)return v.append(el('button','🔄 নতুন ম্যাচ শুরু',()=>cards(N)));
+if(pick!==null){'rbgy'.split('').forEach(c=>{const b=el('button','রঙ নিন',()=>{const i=pick;pick=null;play(0,i,c)});b.className='uc';b.style.cssText='background:'+HEX[c]+';font-size:13px';v.append(b)});return}
+const row=el('div');row.style.cssText='display:flex;overflow-x:auto;padding:16px 4px';
+hands[0].forEach((x,i)=>{const ok=!turn&&fit(x),b=face(x,()=>{if(!ok)return;if(x.c==='w'){pick=i;draw()}else play(0,i)});if(ok)b.style.transform='translateY(-10px)';else b.style.opacity=.55;row.append(b)});v.append(row)}
+draw()}
+cards=function(n){if(!n){page('রঙ কার্ড');return [4,5,6].forEach(k=>app.append(go(k+' জন (আপনি + কম্পিউটার)',()=>cards(k))))}uno(n);frame(()=>cards(n))};
+
+// ---- টুলস ----
+function tools(){light('টুলস');[['🧮 ক্যালকুলেটর',calc],['🕒 ডিজিটাল ঘড়ি',clock],['✅ To-do',todo],['🎵 Music ও Video',player]].forEach(([n,f])=>{const b=el('button',n,f);b.style.width='100%';app.append(b)})}
+function calc(){light('ক্যালকুলেটর');const s=field(''),g=el('div');s.readOnly=true;g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr)';
+'789/456*123-0.=+C()⌫'.split('').forEach(k=>g.append(el('button',k,()=>{if(k==='C')s.value='';else if(k==='⌫')s.value=s.value.slice(0,-1);else if(k==='='){try{if(/^[\d+\-*/(). ]+$/.test(s.value))s.value=String(Function('return '+s.value)())}catch(e){s.value='ভুল'}}else s.value+=k})));add(app,s,g)}
+function clock(){light('ঘড়ি');const h=el('h1'),d=el('div'),c=add(box(h,d));h.style.cssText='font-size:44px;text-align:center';app.append(c);
+const tick=()=>{if(!h.isConnected)return;const n=new Date();h.textContent=n.toLocaleTimeString('bn-BD');d.textContent=n.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});setTimeout(tick,1000)};tick()}
+function todo(){light('To-do');const t=field('নতুন কাজ'),list=el('div');let a=[];try{a=JSON.parse(localStorage.getItem('todo'))||[]}catch(e){}
+const show=()=>{try{localStorage.setItem('todo',JSON.stringify(a))}catch(e){}list.textContent='';a.forEach((x,i)=>list.append(box(el('button',(x.d?'✅ ':'⬜ ')+x.t,()=>{x.d=!x.d;show()}),el('button','🗑',()=>{a.splice(i,1);show()}))))};
+add(app,t,go('যোগ করুন',()=>{if(t.value.trim()){a.push({t:t.value.trim()});t.value='';show()}}),list);show()}
+function player(){light('Music ও Video');const f=el('input'),v=el('video'),n=el('div');f.type='file';f.accept='audio/*,video/*';v.controls=true;v.style.width='100%';f.onchange=()=>{const x=f.files[0];if(!x)return;n.textContent=x.name;v.src=URL.createObjectURL(x);v.play()};add(app,box('ফোনের গান বা ভিডিও বেছে নিন',f,n,v))}
+const h2=home;home=function(){h2();const b=el('button','🧰 টুলস',tools);b.style.width='100%';app.append(b)};
