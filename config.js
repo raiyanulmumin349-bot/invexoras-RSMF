@@ -1,4 +1,3 @@
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyBTip7jXnOP39NyO2fvbLO86HFi7zfKgQE",
   authDomain: "invexoras-cbr.firebaseapp.com",
@@ -7,5 +6,6 @@ const firebaseConfig = {
   messagingSenderId: "136013473340",
   appId: "1:136013473340:web:2149576cdd27c45e54c539",
   measurementId: "G-C6P9SZNGVV"
-};const OWNER="raiyanulmumin349"@gmail.com";
+};
+const OWNER="raiyanulmumin349@gmail.com";
 const CLOUD="PASTE", PRESET="PASTE";
