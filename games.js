@@ -304,3 +304,10 @@ ludo=function(cpu,who){G.ludo(cpu,who);frame(()=>ludo(cpu,who))};
 carrom=function(){G.carrom();frame(()=>carrom())};
 football=function(){G.football();frame(()=>football())};
 cricket=function(){G.cricket();frame(()=>cricket())};
+
+// ---- একসাথে অনেক স্টিকার যোগ ----
+const oldAdd=addEnemy;
+addEnemy=function(){oldAdd();const f=el('input'),p=field('সবগুলোর দাম (কয়েন)'),info=el('div');f.type='file';f.accept='image/*';f.multiple=true;
+const b=el('button','সব একসাথে যোগ করুন',async()=>{const price=Number(p.value);if(!Number.isInteger(price)||price<1||price>100000||!f.files.length)return alert('ছবি ও দাম দিন');
+b.disabled=true;let n=0;try{for(const file of f.files){const url=await cloud(file);await db.doc('enemies/x'+Date.now()).set({name:file.name.replace(/\.[^.]+$/,''),url,price,on:true});info.textContent=(++n)+'/'+f.files.length+' যোগ হয়েছে'}}finally{b.disabled=false}});
+add(app,box('একসাথে অনেক ছবি',f,p,b,info))};
