@@ -515,3 +515,54 @@ setTimeout(()=>nav.append(el('button','📚 শিখুন',study),el('button',
 
 // ---- শব্দভাণ্ডার ভাগ ২ ----
 `face:মুখ fact:তথ্য fail:ব্যর্থ-হওয়া fair:ন্যায্য faith:বিশ্বাস fall:পড়ে-যাওয়া false:মিথ্যা family:পরিবার famous:বিখ্যাত far:দূরে farmer:কৃষক fast:দ্রুতগামী fat:মোটা father:বাবা fault:দোষ fear:ভয় feed:খাওয়ানো feel:অনুভব-করা female:নারী fever:জ্বর few:অল্প field:মাঠ fight:লড়াই fill:পূর্ণ-করা find:খুঁজে-পাওয়া fine:চমৎকার finger:আঙুল finish:সমাপ্ত-করা fire:আগুন firm:দৃঢ় first:প্রথম fish:মাছ fix:মেরামত-করা flag:পতাকা flame:শিখা flat:সমতল flood:বন্যা floor:মেঝে flow:প্রবাহ flower:ফুল fly:ওড়া fog:কুয়াশা fold:ভাঁজ-করা follow:অনুসরণ-করা food:খাদ্য fool:বোকা foot:পা force:বল foreign:বিদেশি forest:বন forget:ভুলে-যাওয়া forgive:ক্ষমা-করা form:আকার fortune:ভাগ্য forward:সামনে free:মুক্ত fresh:তাজা friend:বন্ধু frighten:ভয়-দেখানো fruit:ফল full:পূর্ণ fun:মজা funny:হাস্যকর future:ভবিষ্যৎ gain:লাভ-করা game:খেলা garden:বাগান gate:ফটক gather:জড়ো-করা general:সাধারণত-প্রযোজ্য gentle:নম্র gift:উপহার girl:মেয়ে give:দেওয়া glad:আনন্দিত glass:কাচ glory:গৌরব go:যাওয়া goal:লক্ষ্য gold:সোনা good:ভালো govern:শাসন-করা grain:শস্যদানা grand:জমকালো grass:ঘাস grateful:কৃতজ্ঞ grave:কবর great:মহান greed:লোভ green:সবুজ greet:অভিবাদন-জানানো grief:শোক ground:ভূমি group:দল grow:বেড়ে-ওঠা guard:পাহারাদার guess:অনুমান-করা guest:অতিথি guide:পথপ্রদর্শক guilty:দোষী habit:অভ্যাস hair:চুল half:অর্ধেক hand:হাত hang:ঝোলানো happen:ঘটা happy:সুখী hard:শক্ত harm:ক্ষতি-করা harvest:ফসল-তোলা haste:তাড়াহুড়া hate:ঘৃণা-করা head:মাথা heal:সেরে-ওঠা health:স্বাস্থ্য hear:শোনা heart:হৃদয় heat:তাপ heaven:স্বর্গ heavy:ভারী height:উচ্চতা help:সাহায্য hero:বীর hide:লুকানো high:উঁচু hill:পাহাড় history:ইতিহাস hit:আঘাত-করা hold:ধরে-রাখা hole:গর্ত holiday:ছুটির-দিন holy:পবিত্র home:বাড়ি honey:মধু honour:সম্মান hope:আশা horse:ঘোড়া hot:গরম hour:ঘণ্টা house:ঘর huge:বিরাট human:মানুষ hunger:ক্ষুধা hunt:শিকার-করা hurry:তাড়া-করা hurt:ব্যথা-দেওয়া husband:স্বামী ice:বরফ idea:ধারণা idle:অলস ignore:উপেক্ষা-করা ill:অসুস্থ image:প্রতিচ্ছবি imagine:কল্পনা-করা imitate:অনুকরণ-করা important:গুরুত্বপূর্ণ improve:উন্নতি-করা include:অন্তর্ভুক্ত-করা income:আয় increase:বৃদ্ধি-করা industry:শিল্পকারখানা inform:জানানো injury:আঘাত ink:কালি innocent:নির্দোষ inside:ভিতরে insist:জোর-দেওয়া inspire:অনুপ্রাণিত-করা instead:পরিবর্তে insult:অপমান intelligent:বুদ্ধিমান intend:ইচ্ছা-করা interest:আগ্রহ invent:উদ্ভাবন-করা invite:আমন্ত্রণ-করা iron:লোহা island:দ্বীপ jealous:ঈর্ষান্বিত jewel:রত্ন job:চাকরি join:যোগদান-করা joke:কৌতুক joy:আনন্দ judge:বিচারক juice:রস jump:লাফ-দেওয়া jungle:জঙ্গল just:ন্যায়পরায়ণ justice:ন্যায়বিচার keen:তীক্ষ্ণ keep:রাখা key:চাবি kick:লাথি-মারা kill:হত্যা-করা kind:দয়ালু king:রাজা kitchen:রান্নাঘর knee:হাঁটু knife:ছুরি knock:টোকা-দেওয়া know:জানা labour:শ্রম lack:অভাব lake:হ্রদ lamp:বাতি land:জমি language:ভাষা large:বড় last:শেষের late:দেরি laugh:হাসা law:আইন lay:বিছানো lazy:অলস-প্রকৃতির lead:নেতৃত্ব-দেওয়া leaf:পাতা learn:শেখা least:সবচেয়ে-কম leave:ত্যাগ-করা left:বাম lend:ধার-দেওয়া length:দৈর্ঘ্য lesson:পাঠ letter:চিঠি level:স্তর liberty:মুক্তি library:গ্রন্থাগার lie:মিথ্যা-বলা life:জীবন lift:উত্তোলন-করা light:আলো like:পছন্দ-করা limit:সীমা line:রেখা lion:সিংহ lip:ঠোঁট listen:মন-দিয়ে-শোনা little:ছোট live:বাস-করা load:বোঝা lock:তালা lonely:নিঃসঙ্গ long:লম্বা look:তাকানো loose:ঢিলা lose:হারানো loss:লোকসান loud:উচ্চস্বর love:ভালোবাসা low:নিচু loyal:অনুগত luck:কপাল lunch:দুপুরের-খাবার`.split(' ').forEach(x=>{const p=x.split(':');p[1]=p[1].replace(/-/g,' ');if(!WORDS.some(w=>w[0].toLowerCase()===p[0]))WORDS.push(p)});
+
+// ---- ১১ বনাম ১১ কাপ ফুটবল ----
+const NAT=[['বাংলাদেশ','#006a4e',70],['আর্জেন্টিনা','#6ec6ff',88],['ব্রাজিল','#ffd60a',87],['ফ্রান্স','#1d3fbf',88],['স্পেন','#d00000',86],['জার্মানি','#eeeeee',84],['পর্তুগাল','#7a0019',85],['ইংল্যান্ড','#c9c9ff',85],['জাপান','#14213d',78],['মরক্কো','#2d6a4f',80],['সৌদি আরব','#38b000',72],['জর্ডান','#ff5d8f',70]];
+const CUPS=['বিশ্ব কাপ','এশিয়া কাপ','আমেরিকা কাপ'],ROUND=['গ্রুপ ম্যাচ','কোয়ার্টার ফাইনাল','সেমি ফাইনাল','ফাইনাল 🏆'];
+function btn(t,f,col){const b=go(t,f);b.style.width='100%';if(col)b.style.background=col;return b}
+football=function(){page('⚽ কাপ বাছুন');CUPS.forEach((c,i)=>app.append(btn('🏆 '+c,()=>pickTeam(c),['#3a0ca3','#9d0208','#005f73'][i])))};
+function pickTeam(cup){page('আপনার দেশ');const g=grid();NAT.forEach((n,i)=>{const b=el('button',n[0]+' '+n[2],()=>preview(cup,i,0));b.style.cssText='border-left:10px solid '+n[1]+';margin:0';g.append(b)});app.append(g)}
+function preview(cup,me_,round){page(cup+' | '+ROUND[round]);let o;do{o=Math.random()*NAT.length|0}while(o===me_);
+app.append(box(NAT[me_][0]+' ('+NAT[me_][2]+')\n🆚\n'+NAT[o][0]+' ('+NAT[o][2]+')'),btn('খেলা শুরু',()=>match(cup,me_,o,round)))}
+function match(cup,a,b,round){page(ROUND[round]);const W=600,H=900,info=box(),cv=el('canvas'),g=cv.getContext('2d');cv.width=360;cv.height=440;cv.style.cssText='width:100%;border-radius:16px;touch-action:none';
+const F=[[.5,.03],[.15,.24],[.38,.2],[.62,.2],[.85,.24],[.15,.46],[.38,.43],[.62,.43],[.85,.46],[.37,.68],[.63,.68]];
+const P=[0,1].flatMap(t=>F.map(([x,y],i)=>({t,i,hx:(t?1-x:x)*W,hy:(t?y:1-y)*H,x:0,y:0})));
+const ball={x:0,y:0,vx:0,vy:0,own:null,cool:0},score=[0,0],joy={x:0,y:0};let ctl=P[9],start=null,sprint=false,left=120,prev=0,over=false,msg='',freeze=0;
+function kickoff(t){P.forEach(p=>{p.x=p.hx;p.y=p.t?Math.min(p.hy,H/2-20):Math.max(p.hy,H/2+20)});const k=P[t*11+9];k.x=W/2;k.y=H/2;ball.own=k;ball.x=W/2;ball.y=H/2;freeze=50}
+const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+function kick(x,y,s){const p=ball.own;if(!p)return;const k=Math.hypot(x-ball.x,y-ball.y)||1;ball.vx=(x-ball.x)/k*s;ball.vy=(y-ball.y)/k*s;ball.own=null;ball.cool=14;ball.from=p}
+function pass(){const p=ball.own;if(!p)return;const ax=joy.x,ay=joy.y||(joy.x?0:p.t?1:-1);const best=P.filter(q=>q.t===p.t&&q!==p&&q.i).map(q=>{const k=d(p,q);return[((q.x-p.x)*ax+(q.y-p.y)*ay)/k*300-k,q]}).sort((m,n)=>n[0]-m[0])[0][1];kick(best.x,best.y,Math.min(11,4+d(p,best)/45));if(!p.t)ctl=best}
+function shoot(){const p=ball.own;if(!p)return;kick(W/2+(p.t?(Math.random()-.5)*150:joy.x*75+(Math.random()-.5)*50),p.t?H+30:-30,12)}
+function move(p,x,y,s){const k=Math.hypot(x-p.x,y-p.y);if(k>2){p.x+=(x-p.x)/k*Math.min(s,k);p.y+=(y-p.y)/k*Math.min(s,k)}}
+function step(){if(freeze>0)return freeze--;const o=ball.own;
+if(!o||o.t){const near=P.filter(p=>!p.t&&p.i).sort((m,n)=>d(m,ball)-d(n,ball))[0];if(d(near,ball)+40<d(ctl,ball))ctl=near}else ctl=o;
+const chase=[0,1].map(t=>P.filter(p=>p.t===t&&p.i&&p!==ctl).sort((m,n)=>d(m,ball)-d(n,ball))[0]);
+P.forEach(p=>{const sp=1.7+NAT[p.t?b:a][2]/140;if(p===ctl){const s=sp*(sprint?1.6:1.15);p.x+=joy.x*s;p.y+=joy.y*s}
+else if(!p.i)move(p,Math.max(W/2-65,Math.min(W/2+65,ball.x)),p.t?28:H-28,sp*.95);
+else if(p===o){const gy=p.t?H:0;if(Math.abs(p.y-gy)<230&&Math.random()<.04)shoot();else if(P.some(q=>q.t!==p.t&&d(p,q)<40)&&Math.random()<.03)pass();else move(p,W/2+(p.hx-W/2)*.4,gy,sp*.85)}
+else if(p===chase[p.t]&&(!o||o.t!==p.t))move(p,ball.x,ball.y,sp*.95);
+else move(p,p.hx+(ball.x-W/2)*.25,p.hy+(ball.y-H/2)*.6+(o&&o.t===p.t?(p.t?90:-90):0),sp*.75);
+p.x=Math.max(8,Math.min(W-8,p.x));p.y=Math.max(8,Math.min(H-8,p.y))});
+if(ball.cool)ball.cool--;
+if(ball.own){const p=ball.own;ball.x=p.x;ball.y=p.y+(p.t?11:-11);const th=P.find(q=>q.t!==p.t&&d(p,q)<18);if(th&&p.i&&Math.random()<(th.t?NAT[b][2]/3000:.05))ball.own=th}
+else{ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.983;ball.vy*=.983;
+const c=P.find(p=>(!ball.cool||p!==ball.from)&&d(p,ball)<(p.i?14:21));if(c&&(c.i||Math.random()<.8)){ball.own=c;if(!c.i)setTimeout(()=>{if(ball.own===c)pass()},700)}
+const inGoal=Math.abs(ball.x-W/2)<75;if(ball.y<0||ball.y>H){if(inGoal){const t=ball.y<0?0:1;score[t]++;msg='⚽ গোল! '+NAT[t?b:a][0];kickoff(1-t);if(left<=0)end()}else{ball.vy*=-.5;ball.y=Math.max(0,Math.min(H,ball.y))}}
+if(ball.x<0||ball.x>W){ball.vx*=-.6;ball.x=Math.max(0,Math.min(W,ball.x))}}}
+function paint(){const cx=Math.max(-20,Math.min(W-340,ball.x-180)),cy=Math.max(-40,Math.min(H-400,ball.y-220));g.fillStyle='#14213d';g.fillRect(0,0,360,440);g.save();g.translate(-cx,-cy);
+for(let i=0;i<12;i++){g.fillStyle=i%2?'#3a9d45':'#33903e';g.fillRect(0,i*75,W,75)}g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(0,0,W,H);g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.beginPath();g.arc(W/2,H/2,70,0,7);g.stroke();
+g.strokeRect(150,0,300,130);g.strokeRect(150,H-130,300,130);g.fillStyle='#fff8';g.fillRect(W/2-75,-22,150,22);g.fillRect(W/2-75,H,150,22);
+P.forEach(p=>{g.fillStyle='#0004';g.beginPath();g.ellipse(p.x+4,p.y+9,11,5,0,0,7);g.fill();disc(g,p.x,p.y,11,p.i?NAT[p.t?b:a][1]:'#ff7b00');disc(g,p.x,p.y-9,5,'#e0ac69');
+if(p===ctl){g.strokeStyle='#ffe600';g.lineWidth=3;g.beginPath();g.ellipse(p.x,p.y+6,17,9,0,0,7);g.stroke()}});disc(g,ball.x,ball.y,6,'#fff');g.restore();
+if(start){g.fillStyle='#fff3';g.beginPath();g.arc(start[0],start[1],45,0,7);g.fill();disc(g,start[0]+joy.x*35,start[1]+joy.y*35,18,'#ddd')}
+info.textContent=NAT[a][0]+' '+score[0]+' - '+score[1]+' '+NAT[b][0]+'\n⏱ '+(left>0?Math.ceil(left)+' সে.':'গোল্ডেন গোল')+(msg?' | '+msg:'')}
+function end(){over=true;const win=score[0]>score[1];if(win)reward(round===3?50:30);paint();
+v.append(box(win?(round===3?'🏆 '+cup+' চ্যাম্পিয়ন!':'জিতেছেন! পরের রাউন্ডে'):'হেরে গেছেন'),btn(win&&round<3?'পরের ম্যাচ':'নতুন কাপ',()=>{if(win&&round<3)preview(cup,a,round+1);else football()}))}
+function loop(t){if(!cv.isConnected||over)return;const dt=prev?Math.min(.05,(t-prev)/1000):0;prev=t;if(!freeze)left-=dt;step();if(left<=0&&score[0]!==score[1]&&!over)end();if(!over){paint();requestAnimationFrame(loop)}}
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*440/r.height]};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);start=at(e)};cv.onpointermove=e=>{if(!start)return;const p=at(e),x=p[0]-start[0],y=p[1]-start[1],k=Math.max(35,Math.hypot(x,y));joy.x=x/k;joy.y=y/k};
+cv.onpointerup=cv.onpointercancel=()=>{start=null;joy.x=joy.y=0};
+const bar=el('div'),v=el('div');bar.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px';
+const key=(t,col,down,up)=>{const k=el('button',t);k.style.cssText='background:'+col+';padding:18px 0;touch-action:none;user-select:none';k.onpointerdown=down;k.onpointerup=k.onpointercancel=up||null;bar.append(k)};
+key('🎯 পাস','#4cc9f0',()=>{if(ball.own===ctl)pass()});key('💥 শট','#ff6b6b',()=>{if(ball.own===ctl)shoot()});key('⚡ দৌড়','#80ed99',()=>sprint=true,()=>sprint=false);
+add(app,info,cv,bar,v);kickoff(0);requestAnimationFrame(loop);frame(()=>match(cup,a,b,round))}
