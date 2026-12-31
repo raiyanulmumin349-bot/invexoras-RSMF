@@ -643,3 +643,21 @@ function setTheme(n){themeCss.textContent='body:not(.lt){background:'+(THEMES[n]
 setTheme(saved('theme','বেগুনি'));
 function themes(){page('🎨 থিম');Object.entries(THEMES).forEach(([n,c])=>app.append(btn(n,()=>setTheme(n),c))) ;app.querySelectorAll('button.go').forEach(b=>b.style.color='#fff')}
 const h5=home;home=function(){h5();app.append(btn('📄 PDF রিডার',pdfReader),btn('🎨 থিম বদলান',themes),btn('🎬 ভিডিও পোস্ট করুন',()=>feed()),el('small','সংস্করণ ৫'))};
+
+// ---- সুন্দর নোটিফিকেশন ও নিচের বার ----
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.toast{position:fixed;left:16px;right:16px;top:16px;z-index:99;padding:14px 18px;border-radius:18px;background:linear-gradient(120deg,#6a11cb,#2575fc);color:#fff;font-weight:700;text-align:center;box-shadow:0 8px 24px #0006;animation:in .3s}
+body nav button,body.lt nav button{background:none!important;color:#fff!important;border:0;box-shadow:none;margin:0;padding:8px 0;font-size:12px}`}));
+window.alert=text=>{const t=el('div',String(text));t.className='toast';document.querySelectorAll('.toast').forEach(x=>x.remove());document.body.append(t);t.onclick=()=>t.remove();setTimeout(()=>t.remove(),3500)};
+
+// ---- দৈনিক মিশন: ২০টা ----
+const day=()=>new Date().toISOString().slice(0,10);
+const played=()=>{const p=saved('played',{});return p.d===day()?p.s:0};
+setInterval(()=>{if(inGame&&!document.hidden)keep('played',{d:day(),s:played()+1})},1000);
+function missions(){light('🎯 আজকের মিশন');const info=box(),list=el('div'),ref=db.doc('wallets/'+me.uid);add(app,info,list);
+watch(ref,d=>{const w=d.data(),done=w.mt&&w.mt.toDate().toISOString().slice(0,10)===day()?w.mn:0,min=Math.floor(played()/60);
+info.textContent='কয়েন: '+w.coins+'\nআজ খেলেছেন: '+min+' মিনিট | মিশন '+done+'/20';list.textContent='';
+for(let k=1;k<=20;k++){const b=go(k<=done?'✅ নেওয়া হয়েছে':k===done+1&&min>=k?'২,৫০০ কয়েন নিন':'🔒 ২,৫০০',async()=>{b.disabled=true;await ref.update({coins:w.coins+2500,mn:k,mt:now()})});
+b.disabled=!(k===done+1&&min>=k);if(b.disabled)b.style.opacity=.5;list.append(box(el('b','মিশন '+k+': মোট '+k+' মিনিট গেম খেলুন'),el('div'),b))}})}
+win=function(rm,me_){const k='won-'+rm.id;if(!me_||saved(k,0))return;keep(k,1);reward(200)};
+const h6=home;home=function(){h6();app.prepend(btn('🎯 দৈনিক মিশন: ৫০,০০০ কয়েন পর্যন্ত',missions,'#ffb703'));app.append(el('small','সংস্করণ ৬'))};
