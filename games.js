@@ -20,7 +20,7 @@ const legal=i=>raw(b,i).filter(t=>!check(move(b,i,t),isW(b[i])));
 const all=()=>b.flatMap((p,i)=>mine(p,white)?legal(i).map(t=>[i,t]):[]);
 function play(f,t){b=move(b,f,t);white=!white;sel=-1;
 if(!all().length)over=check(b,white)?(white?'কিস্তিমাত! কালো জিতেছে':'কিস্তিমাত! সাদা জিতেছে'):'ড্র';
-if(over&&!rm)reward(50);
+if(over&&!rm)reward(50);if(over&&rm&&over!=='ড্র')win(rm,white!==rm.white);
 draw();
 if(cpu&&!white&&!over)setTimeout(()=>{const v={'.':0,P:1,N:3,B:3,R:5,Q:9};const m=all().map(m=>[m,v[b[m[1]]]+Math.random()]).sort((a,c)=>c[1]-a[1])[0][0];play(...m)},400)}
 function draw(){view.textContent='';view.append(box(over||(white?'সাদার চাল':'কালোর চাল')+(!over&&check(b,white)?' (চেক!)':'')));
@@ -56,15 +56,15 @@ function game(){page('গেমিং সেন্টার');add(app,el('button
 function canvas(n){const c=el('canvas');c.width=c.height=n;c.style.cssText='width:100%;border-radius:16px;box-shadow:0 12px 24px #0008;touch-action:none';return c}
 function disc(g,x,y,r,col){g.fillStyle='#0005';g.beginPath();g.arc(x+2,y+3,r,0,7);g.fill();const q=g.createRadialGradient(x-r/3,y-r/3,1,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.35,col);q.addColorStop(1,col);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
 
-function ludo(cpu,who){page('Ludo');
+function ludo(cpu,who,rm){page('Ludo');
 const P='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(s=>s.split(',').map(Number));
 const COL=['#e63946','#2a9d4b','#f4b400','#1d7ed6'],NAME=['লাল','সবুজ','হলুদ','নীল'],SAFE=[0,8,13,21,26,34,39,47];
 const H=[i=>[i+1,7],i=>[7,i+1],i=>[13-i,7],i=>[7,13-i]],BASE=[[1,1],[10,1],[10,10],[1,10]];
-const pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,dice=0,busy=false,over='',ok=[];
+const pos=[0,1,2,3].map(()=>[-1,-1,-1,-1]);let t=0,dice=0,busy=false,over='',ok=[],log=[],seen=0,ready=false;const mine=rm?(rm.white?0:2):-1;
 const info=box(),cv=canvas(450),g=cv.getContext('2d'),D=[];
 const rowT=el('div'),rowB=el('div');for(const r of [rowT,rowB])r.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';
 [0,1,2,3].forEach(p=>{const d=el('canvas');d.width=d.height=80;const w=el('div');w.style.cssText='text-align:center;font-weight:bold';w.append(d,el('div',NAME[p]+(cpu&&p?' (কম্পিউটার)':'')));
-d.style.cssText='width:72px;height:72px;border-radius:16px;touch-action:manipulation';d.onclick=()=>{if(who[t]===p&&!(cpu&&p))roll()};D[p]={d,w,v:1}});
+d.style.cssText='width:72px;height:72px;border-radius:16px;touch-action:manipulation';d.onclick=()=>{if(who[t]===p&&!(cpu&&p)&&(!rm||(p===mine&&ready)))roll()};D[p]={d,w,v:1}});
 rowT.append(D[0].w,D[1].w);rowB.append(D[3].w,D[2].w);add(app,info,rowT,cv,rowB);
 function face(p){const {d,v}=D[p],c=d.getContext('2d'),on=who[t]===p&&!over;c.fillStyle=on?COL[p]:'#777';c.fillRect(0,0,80,80);
 c.fillStyle='#fff';c.fillRect(8,8,64,64);c.fillStyle=COL[p];const m={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
@@ -82,22 +82,26 @@ if(p===who[t]&&ok.includes(k)){g.strokeStyle='#111';g.lineWidth=3;g.setLineDash(
 const say=s=>info.textContent=over||NAME[who[t]]+' এর পালা: '+s;
 const wait=(ms,f)=>setTimeout(()=>{if(cv.isConnected)f()},ms);
 function turn(){ok=[];paint();say('ছক্কায় চাপুন');if(cpu&&who[t])wait(600,roll)}
-function next(){if(dice!==6)t=(t+1)%who.length;dice=0;busy=false;turn()}
+function next(){if(rm&&who[t]===mine&&dice!==6&&!over){send()}if(dice!==6)t=(t+1)%who.length;dice=0;busy=false;turn()}
 function roll(){if(busy||over)return;busy=true;const p=who[t];let n=0;
 (function spin(){if(!cv.isConnected)return;D[p].v=1+(Math.random()*6|0);face(p);D[p].d.style.transform='rotate('+(n<9?n*40:0)+'deg)';
 if(n++<9)return setTimeout(spin,70);dice=D[p].v;
 ok=[0,1,2,3].filter(k=>pos[p][k]<0?dice===6:pos[p][k]+dice<=56);paint();
-if(!ok.length){say(dice+' উঠেছে, চাল নেই');return wait(900,next)}
+if(!ok.length){log.push(dice+':-1');say(dice+' উঠেছে, চাল নেই');return wait(900,next)}
 if(cpu&&p)return wait(500,()=>move(ok.sort((a,b)=>pos[p][b]-pos[p][a])[0]));
 if(ok.length===1)return wait(400,()=>move(ok[0]));
 say(dice+' উঠেছে, গুটিতে চাপুন')})()}
-function move(k){const p=who[t];let steps=pos[p][k]<0?1:dice;ok=[];
+function move(k){const p=who[t];log.push(dice+':'+k);let steps=pos[p][k]<0?1:dice;ok=[];
 (function hop(){if(!cv.isConnected)return;pos[p][k]++;paint();if(--steps>0)return setTimeout(hop,160);
 const v=pos[p][k];if(v<51&&!SAFE.includes(abs(p,v)))who.forEach(q=>{if(q!==p)pos[q]=pos[q].map(w=>w>=0&&w<51&&abs(q,w)===abs(p,v)?-1:w)});
-if(pos[p].every(w=>w===56)){over=NAME[p]+' জিতেছে! 🏆';paint();say('');return reward(40)}paint();wait(350,next)})()}
+if(pos[p].every(w=>w===56)){over=NAME[p]+' জিতেছে! 🏆';paint();say('');if(!rm)return reward(40);send();return win(rm,p===mine)}paint();wait(350,next)})()}
+const send=()=>{const turnLog=log.join(',');log=[];seen++;rm.ref.update({moves:[...rm.moves,rm.moves.length+'|'+turnLog]}).catch(()=>alert('চাল পাঠানো যায়নি'))};
+function apply(p,d,k){if(k<0)return;pos[p][k]=pos[p][k]<0?0:pos[p][k]+d;const v=pos[p][k];if(v<51&&!SAFE.includes(abs(p,v)))who.forEach(q=>{if(q!==p)pos[q]=pos[q].map(w=>w>=0&&w<51&&abs(q,w)===abs(p,v)?-1:w)});if(pos[p].every(w=>w===56)){over=NAME[p]+' জিতেছে! 🏆';win(rm,p===mine)}}
 cv.onclick=e=>{const p=who[t];if(!ok.length||(cpu&&p))return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*450/r.width,y=(e.clientY-r.top)*450/r.height;
 const best=ok.map(k=>{const [a,b]=xy(p,k);return[Math.hypot(a-x,b-y),k]}).sort((a,b)=>a[0]-b[0])[0];if(best[0]<34)move(best[1])};
-turn()}
+turn();
+if(rm){const tag=box('রুম কোড: '+rm.id+' | আপনি '+NAME[mine]);app.append(tag,el('button','কোড কপি',()=>navigator.clipboard.writeText(rm.id)));
+watch(rm.ref,d=>{const x=d.data();ready=!!x.guest;rm.moves=x.moves;let got=false;while(seen<x.moves.length){const p=who[seen%2];x.moves[seen].split('|')[1].split(',').forEach(m=>{const [a,b]=m.split(':').map(Number);apply(p,a,b)});seen++;got=true}if(got){t=seen%2;dice=0;busy=false;turn()}if(!ready)say('বন্ধুর অপেক্ষায়...')})}}
 
 function carrom(){page('Carrom');const info=box(),cv=canvas(360),g=cv.getContext('2d');add(app,info,cv,el('button','নতুন খেলা',carrom));
 const mk=(x,y,col,r=9)=>({x,y,vx:0,vy:0,col,r});const coins=[mk(180,180,'#d62828')];
@@ -566,3 +570,12 @@ const bar=el('div'),v=el('div');bar.style.cssText='display:grid;grid-template-co
 const key=(t,col,down,up)=>{const k=el('button',t);k.style.cssText='background:'+col+';padding:18px 0;touch-action:none;user-select:none';k.onpointerdown=down;k.onpointerup=k.onpointercancel=up||null;bar.append(k)};
 key('🎯 পাস','#4cc9f0',()=>{if(ball.own===ctl)pass()});key('💥 শট','#ff6b6b',()=>{if(ball.own===ctl)shoot()});key('⚡ দৌড়','#80ed99',()=>sprint=true,()=>sprint=false);
 add(app,info,cv,bar,v);kickoff(0);requestAnimationFrame(loop);frame(()=>match(cup,a,b,round))}
+
+// ---- বন্ধুর সাথে অনলাইন রুম ----
+function win(rm,me_){const k='won-'+rm.id;if(!me_||saved(k,0))return;keep(k,1);reward(50)}
+room=function(){light('👥 বন্ধুর সাথে খেলুন');const c=field('বন্ধুর দেওয়া রুম কোড');
+const create=async game=>{const id=crypto.randomUUID().slice(0,6).toUpperCase();await db.doc('rooms/'+id).set({host:me.uid,guest:'',moves:[],game});online(id)};
+add(app,box('একজন রুম বানাবে, অন্যজন সেই কোড দিয়ে যোগ দেবে।',go('🎲 নতুন Ludo রুম',()=>create('ludo')),go('♟ নতুন দাবা রুম',()=>create('chess'))),box(c,go('যোগ দিন',async()=>{const id=c.value.trim().toUpperCase(),ref=db.doc('rooms/'+id),d=(await ref.get()).data();if(!d||d.closed)return alert('রুম নেই');
+if(d.host!==me.uid&&d.guest!==me.uid){if(d.guest)return alert('রুম ভর্তি');await ref.update({guest:me.uid})}online(id)})))};
+online=async function(id){const ref=db.doc('rooms/'+id),d=(await ref.get()).data(),rm={ref,id,white:d.host===me.uid,moves:d.moves};if(d.game==='ludo'){G.ludo(false,[0,2],rm);frame(null,rm)}else chess(false,rm)};
+const lastGame=game;game=function(){lastGame();app.append(el('button','👥 বন্ধুর সাথে অনলাইন Ludo / দাবা',room))};
