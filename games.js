@@ -2,7 +2,7 @@
 function game(){page('গেম');add(app,el('button','♟ দাবা: দুইজন',()=>chess(false)),el('button','♟ দাবা: কম্পিউটার',()=>chess(true)),el('button','🃏 রঙ কার্ড',cards))}
 
 function chess(cpu,rm){page('দাবা');
-let b=[...'rnbqkbnr'+'p'.repeat(8)+'.'.repeat(32)+'P'.repeat(8)+'RNBQKBNR'],white=true,sel=-1,over='',ready=false;const start=b.slice();
+let b=[...'rnbqkbnr'+'p'.repeat(8)+'.'.repeat(32)+'P'.repeat(8)+'RNBQKBNR'],white=true,sel=-1,over='',ready=false,last=[];const start=b.slice();
 const view=el('div');app.append(view);
 const isW=p=>p!=='.'&&p===p.toUpperCase(),mine=(p,w)=>p!=='.'&&isW(p)===w;
 function raw(b,i){const p=b[i],w=isW(p),t=p.toLowerCase(),r=i>>3,c=i%8,out=[];
@@ -18,16 +18,16 @@ const move=(b,f,t)=>{const n=b.slice();n[t]=n[f];n[f]='.';if(n[t]==='P'&&t<8)n[t
 const check=(b,w)=>{const k=b.indexOf(w?'K':'k');return b.some((p,i)=>mine(p,!w)&&raw(b,i).includes(k))};
 const legal=i=>raw(b,i).filter(t=>!check(move(b,i,t),isW(b[i])));
 const all=()=>b.flatMap((p,i)=>mine(p,white)?legal(i).map(t=>[i,t]):[]);
-function play(f,t){b=move(b,f,t);white=!white;sel=-1;
+function play(f,t){last=[f,t];b=move(b,f,t);white=!white;sel=-1;
 if(!all().length)over=check(b,white)?(white?'কিস্তিমাত! কালো জিতেছে':'কিস্তিমাত! সাদা জিতেছে'):'ড্র';
 if(over&&!rm)reward(50);if(over&&rm&&over!=='ড্র')win(rm,white!==rm.white);
 draw();
-if(cpu&&!white&&!over)setTimeout(()=>{const v={'.':0,P:1,N:3,B:3,R:5,Q:9};const m=all().map(m=>[m,v[b[m[1]]]+Math.random()]).sort((a,c)=>c[1]-a[1])[0][0];play(...m)},400)}
+if(cpu&&!white&&!over)setTimeout(()=>{const v={'.':0,P:1,N:3,B:3,R:5,Q:9};const m=all().map(m=>{const n=move(b,...m);let reply=0;n.forEach((p,i)=>{if(mine(p,true))for(const t of raw(n,i))if(n[t]!=='.'&&!mine(n[t],true))reply=Math.max(reply,v[n[t]]||0)});return[m,(v[b[m[1]]]||0)-reply+(check(n,true)?.6:0)+Math.random()*.4]}).sort((a,c)=>c[1]-a[1])[0][0];play(...m)},400)}
 function draw(){view.textContent='';view.append(box(over||(white?'সাদার চাল':'কালোর চাল')+(!over&&check(b,white)?' (চেক!)':'')));
 const g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(8,1fr)';const hints=sel<0?[]:legal(sel);
 b.forEach((p,i)=>{const s=el('button',p==='.'?'':{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}[p.toLowerCase()]+'\uFE0E',()=>{
 if(over||(cpu&&!white)||(rm&&(!ready||white!==rm.white)))return;if(hints.includes(i)){if(!rm)return play(sel,i);const f=sel;sel=-1;return rm.ref.update({moves:[...rm.moves,f+'-'+i]})}sel=mine(b[i],white)?i:-1;draw()});
-s.style.cssText='margin:0;padding:0;border-radius:0;aspect-ratio:1;min-width:0;font-size:min(8.5vw,38px);line-height:1;background:'+(i===sel?'#ffc43d':hints.includes(i)?'#7ee0b8':((i>>3)+i)%2?'#4d8a7d':'#d9efe6')+';color:'+(isW(p)?'#fff':'#000')+';text-shadow:0 0 2px '+(isW(p)?'#000':'#fff');g.append(s)});
+s.style.cssText='margin:0;padding:0;border-radius:0;aspect-ratio:1;min-width:0;font-size:min(8.5vw,38px);line-height:1;background:'+(i===sel?'#ffc43d':hints.includes(i)?'#7ee0b8':last.includes(i)?'#f6f08a':((i>>3)+i)%2?'#b58863':'#f0d9b5')+';color:'+(isW(p)?'#fff':'#000')+';text-shadow:0 0 2px '+(isW(p)?'#000':'#fff');g.append(s)});
 view.append(g,el('button','নতুন খেলা',()=>rm?room():chess(cpu)))}
 draw();if(rm){app.append(box('রুম কোড: '+rm.id+' | আপনি '+(rm.white?'সাদা':'কালো')));watch(rm.ref,d=>{const x=d.data();ready=!!x.guest;rm.moves=x.moves;b=start.slice();white=true;over='';sel=-1;x.moves.forEach(m=>{const [f,t]=m.split('-').map(Number);if(mine(b[f],white)&&legal(f).includes(t))play(f,t)});draw()})}}
 
@@ -603,3 +603,43 @@ return head+(D<0?'D < 0, বাস্তব সমাধান নেই':'x = (
 maths=function(){light('➗ ম্যাথ সলভার');const q=field('যেমন: 2x+3=11 বা x^2-5x+6=0 বা 25*4+10'),out=box('অঙ্ক লিখে সমাধান চাপুন');
 add(app,q,go('সমাধান করো',()=>{try{out.textContent=solveMath(q.value)}catch(e){out.textContent='বুঝতে পারিনি। শুধু সংখ্যা, x আর + - * / ^ ( ) = ব্যবহার করুন।'}}),out)};
 tools=function(){light('টুলস');[['➗ ম্যাথ সলভার',maths],['🧮 ক্যালকুলেটর',calc],['✅ To-do',todo],['🎵 Music ও Video',player]].forEach(([n,f])=>{const b=el('button',n,f);b.style.width='100%';app.append(b)})};
+
+// ---- নতুন ক্রিকেট ----
+cricket=function(overs){if(!overs){light('🏏 ক্রিকেট');app.append(btn('২ ওভারের ম্যাচ',()=>cricket(2)),btn('৫ ওভারের ম্যাচ',()=>cricket(5)));return}
+page('🏏 রান তাড়া');const target=overs*(8+(Math.random()*5|0)),info=box(),cv=canvas(360),g=cv.getContext('2d');let runs=0,out=0,balls=0,t=0,state='wait',speed=0,line=0,hit=null,swing=0,msg='বল করতে যেকোনো শট চাপুন';
+const done=()=>runs>=target||out>=3||balls>=overs*6;
+function paint(){const sky=g.createLinearGradient(0,0,0,120);sky.addColorStop(0,'#0b1d51');sky.addColorStop(1,'#3a6ea5');g.fillStyle=sky;g.fillRect(0,0,360,120);
+for(let i=0;i<220;i++){g.fillStyle=['#ffb703','#fff','#ff6b8b','#4cc9f0'][i%4];g.fillRect((i*47)%360,62+(i*29)%52,3,3)}for(const x of [30,330]){g.fillStyle='#fff';g.fillRect(x-14,14,28,12);g.fillRect(x-2,26,4,60)}
+g.fillStyle='#2f9e50';g.fillRect(0,115,360,245);g.fillStyle='#d9b77e';g.beginPath();g.moveTo(155,135);g.lineTo(205,135);g.lineTo(275,345);g.lineTo(85,345);g.fill();g.fillStyle='#fff';g.fillRect(105,295,150,3);
+for(const x of [171,180,189])g.fillRect(x,126,3,20);for(const x of [164,180,196])g.fillRect(x-2,300,5,42);
+disc(g,180,128-(state==='ball'?0:4),8,'#e63946');
+disc(g,142,262,13,'#1d7ed6');g.fillStyle='#1d4ed8';g.fillRect(133,275,18,34);g.save();g.translate(152,284);g.rotate(swing>0?-1.9+swing/10:.9);g.fillStyle='#c68b59';g.fillRect(0,-6,54,12);g.restore();
+if(state==='ball'){const y=135+t*t*170,x=180+line*t;g.fillStyle='#0004';g.beginPath();g.ellipse(x,y+12,4+t*7,3,0,0,7);g.fill();disc(g,x,y-Math.sin(t*3.14)*24,3+t*6,'#c1121f')}
+if(hit){disc(g,hit.x,hit.y,hit.r,'#c1121f')}
+if(state==='ball'){g.fillStyle='#0008';g.fillRect(20,8,320,14);g.fillStyle='#80ed99';g.fillRect(20+320*.82,8,320*.12,14);g.fillStyle='#fff';g.fillRect(20+320*Math.min(1,t),5,4,20)}
+info.textContent='রান '+runs+'/'+out+' | ওভার '+(balls/6|0)+'.'+balls%6+' | লক্ষ্য '+target+(done()?'':' (দরকার '+(target-runs)+')')+'\n'+msg}
+function finish(text,r){state='wait';balls++;msg=text;runs+=r;if(done()){const won=runs>=target;msg+=won?' | 🏆 আপনি জিতেছেন!':' | হেরে গেছেন';if(won)reward(overs>2?50:30);keys.textContent='';keys.append(btn('আবার ম্যাচ',()=>cricket()))}paint()}
+function loop(){if(!cv.isConnected)return;if(state==='ball'){t+=speed;if(t>=1.08){if(Math.abs(line)<22){out++;finish('বোল্ড! ❌',0)}else finish('ডট বল',0)}}
+if(swing>0)swing--;if(hit){hit.x+=hit.dx;hit.y+=hit.dy;hit.r*=.97;if(hit.y<60||hit.x<0||hit.x>360)hit=null}paint();if(state==='ball'||swing||hit)requestAnimationFrame(loop)}
+function shot(power){if(done())return;if(state==='wait'){const running=swing>0||hit;state='ball';t=0;hit=null;speed=.009+Math.random()*.008;line=Math.random()*90-45;msg='সবুজ দাগে এলে মারুন!';if(!running)loop();return}
+swing=12;const d=Math.abs(t-.88),win_=[.13,.09,.06][power];if(d>win_*2)return finish('ফস্কে গেল',0);
+hit={x:180+line*t,y:135+t*t*170,dx:(Math.random()-.5)*14,dy:-4-power*4,r:9};
+if(d>win_){if(power&&Math.random()<.25*power){out++;return finish('ক্যাচ আউট! ❌',0)}return finish('১ রান',1)}
+const r=power===0?(d<.05?2:1):power===1?(d<.04?4:2):(d<.03?6:4);finish(r===6?'ছক্কা! 🎆':r===4?'চার! 🔥':r+' রান',r)}
+const keys=el('div');keys.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px';
+[['🛡 ঠেকাও',0],['🏏 ড্রাইভ',1],['💥 ছক্কা',2]].forEach(([n,p])=>{const k=go(n,()=>shot(p));k.style.background=['#4cc9f0','#80ed99','#ff6b6b'][p];keys.append(k)});add(app,info,cv,keys);paint();frame(()=>cricket(overs))};
+
+// ---- PDF রিডার ----
+function pdfReader(){light('📄 PDF রিডার');const f=el('input'),info=el('div','ফোনের একটা PDF বেছে নিন'),cv=el('canvas');f.type='file';f.accept='application/pdf';cv.style.cssText='width:100%;background:#fff;border-radius:8px';let doc,n=1,task;
+const lib=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const s=el('script'),base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';s.src=base+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok()};s.onerror=()=>no(Error('ইন্টারনেট দেখুন'));document.head.append(s)});
+async function show(){if(!doc)return;if(task)task.cancel();const p=await doc.getPage(n),v=p.getViewport({scale:2});cv.width=v.width;cv.height=v.height;info.textContent='পাতা '+n+' / '+doc.numPages;task=p.render({canvasContext:cv.getContext('2d'),viewport:v});task.promise.catch(()=>{})}
+f.onchange=async()=>{if(!f.files[0])return;info.textContent='খুলছে...';try{await lib();doc=await pdfjsLib.getDocument({data:await f.files[0].arrayBuffer(),isEvalSupported:false}).promise;n=1;show()}catch(e){info.textContent='PDF খোলা যায়নি'}};
+const bar=add(el('div'),el('button','◀ আগের',()=>{if(n>1){n--;show()}}),go('পরের ▶',()=>{if(doc&&n<doc.numPages){n++;show()}}));add(app,f,info,bar,cv)}
+
+// ---- থিম ----
+const THEMES={'বেগুনি':'linear-gradient(160deg,#3b1055,#7a1f5c 45%,#0f5e59)','সমুদ্র':'linear-gradient(160deg,#03045e,#0077b6,#00b4d8)','বন':'linear-gradient(160deg,#081c15,#1b4332,#40916c)','সূর্যাস্ত':'linear-gradient(160deg,#6a040f,#d00000,#f48c06)','রাত':'linear-gradient(160deg,#000,#14213d)'};
+const themeCss=el('style');document.head.append(themeCss);
+function setTheme(n){themeCss.textContent='body:not(.lt){background:'+(THEMES[n]||THEMES['বেগুনি'])+' fixed}';keep('theme',n)}
+setTheme(saved('theme','বেগুনি'));
+function themes(){page('🎨 থিম');Object.entries(THEMES).forEach(([n,c])=>app.append(btn(n,()=>setTheme(n),c))) ;app.querySelectorAll('button.go').forEach(b=>b.style.color='#fff')}
+const h5=home;home=function(){h5();app.append(btn('📄 PDF রিডার',pdfReader),btn('🎨 থিম বদলান',themes),btn('🎬 ভিডিও পোস্ট করুন',()=>feed()),el('small','সংস্করণ ৫'))};
