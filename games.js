@@ -375,13 +375,13 @@ if(!w.owned.length)g.append(el('small','এখনো কিছু নেই'));
 if(/^[cx]/.test(id))art(id,img,name);else img.remove();
 if(mine)c.append(el('button',show.includes(id)?'সরান':'⭐ সামনে',async()=>{await db.doc('users/'+uid).set({show:show.includes(id)?show.filter(x=>x!==id):[...show,id].slice(-6)},{merge:true});see(uid)}));g.append(c)})};
 
-feed=function(){light('Community');const t=field('আপনার মনে কী আছে?'),f=el('input'),list=el('div');f.type='file';f.accept='image/*';let inner=[];
-const send=go('পোস্ট করুন',async()=>{const file=f.files[0],text=t.value.trim();if(!file&&!text)return;send.disabled=true;try{const url=file?await cloud(file):'';await db.collection('items').add({type:'post',title:text,url,uid:me.uid,name:me.displayName,at:now()});t.value=f.value=''}finally{send.disabled=false}});
+feed=function(){light('Community');const t=field('আপনার মনে কী আছে?'),f=el('input'),list=el('div');f.type='file';f.accept='image/*,video/*';let inner=[];
+const send=go('পোস্ট করুন',async()=>{const file=f.files[0],text=t.value.trim();if(!file&&!text)return;send.disabled=true;try{const url=file?await media(file):'';await db.collection('items').add({type:'post',title:text,url,uid:me.uid,name:me.displayName,at:now()});t.value=f.value=''}finally{send.disabled=false}});
 const top=add(el('div'),dp(me.photoURL),t);top.className='row';add(app,box(top,f,send),list);
 watch(db.collection('items').orderBy('at','desc').limit(60),s=>{inner.forEach(x=>x());inner=[];list.textContent='';
 s.docs.filter(d=>d.data().type==='post').slice(0,20).forEach(d=>{const x=d.data(),likes=d.ref.collection('likes'),cm=d.ref.collection('comments');let liked=false;
 const card=box(person(x.uid,x.at?x.at.toDate().toLocaleDateString('bn-BD'):'এইমাত্র'),el('div',x.title));
-if(x.url&&x.url.startsWith('https://res.cloudinary.com/')){const i=el('img');i.src=x.url;i.style.cssText='width:100%;height:auto;border:0;border-radius:8px';card.append(i)}
+if(x.url&&x.url.startsWith('https://res.cloudinary.com/')){const i=el('img');i.src=x.url;i.style.cssText='width:100%;height:auto;border:0;border-radius:8px';if(x.url.includes('/video/upload/')){const m=el('video');m.src=x.url;m.controls=true;m.playsInline=true;m.preload='metadata';m.poster=x.url.replace(/\.\w+$/,'.jpg');m.style.cssText='width:100%;max-height:70vh;border-radius:8px;background:#000';card.append(m)}else card.append(i)}
 const lb=el('button','👍 লাইক',()=>liked?likes.doc(me.uid).delete():likes.doc(me.uid).set({at:now()})),cl=el('div'),ci=field('কমেন্ট লিখুন');
 const area=add(el('div'),cl,ci,go('পাঠান',async()=>{const text=ci.value.trim();if(!text)return;ci.value='';await cm.add({uid:me.uid,name:me.displayName,text,at:now()})}));area.hidden=true;
 const cb=el('button','💬 কমেন্ট',()=>{area.hidden=!area.hidden});add(card,lb,cb);
@@ -579,3 +579,27 @@ add(app,box('একজন রুম বানাবে, অন্যজন স�
 if(d.host!==me.uid&&d.guest!==me.uid){if(d.guest)return alert('রুম ভর্তি');await ref.update({guest:me.uid})}online(id)})))};
 online=async function(id){const ref=db.doc('rooms/'+id),d=(await ref.get()).data(),rm={ref,id,white:d.host===me.uid,moves:d.moves};if(d.game==='ludo'){G.ludo(false,[0,2],rm);frame(null,rm)}else chess(false,rm)};
 const lastGame=game;game=function(){lastGame();app.append(el('button','👥 বন্ধুর সাথে অনলাইন Ludo / দাবা',room))};
+
+// ---- ভিডিও আপলোড, লোডিং, ম্যাথ সলভার ----
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.load{position:fixed;inset:0;background:#0008;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:50;color:#fff;font-weight:700}
+.load i,#app:empty:after{content:'';width:52px;height:52px;border-radius:50%;border:6px solid #fff4;border-top-color:#ffb703;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}button{min-height:44px;touch-action:manipulation}img,video{max-width:100%}`}));
+async function media(file){const video=file.type.startsWith('video/');if(!video&&!file.type.startsWith('image/'))throw Error('শুধু ছবি বা ভিডিও দিন');
+if(file.size>(video?40e6:10e6))throw Error(video?'৪০ MB-এর ছোট ভিডিও দিন':'১০ MB-এর ছোট ছবি দিন');
+const box_=el('div'),p=el('div','আপলোড হচ্ছে... 0%');box_.className='load';add(box_,el('i'),p);document.body.append(box_);
+try{return await new Promise((ok,no)=>{const x=new XMLHttpRequest(),d=new FormData();d.append('file',file);d.append('upload_preset',PRESET);
+x.open('POST','https://api.cloudinary.com/v1_1/'+CLOUD+'/'+(video?'video':'image')+'/upload');x.upload.onprogress=e=>p.textContent='আপলোড হচ্ছে... '+Math.round(e.loaded*100/e.total)+'%';
+x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}r.secure_url?ok(r.secure_url):no(Error(r.error?.message||'আপলোড হয়নি'))};x.onerror=()=>no(Error('ইন্টারনেট সমস্যা'));x.send(d)})}finally{box_.remove()}}
+function solveMath(text){const bn='০১২৩৪৫৬৭৮৯';let s=text.replace(/[০-৯]/g,c=>bn.indexOf(c)).replace(/\s/g,'').replace(/X/g,'x').replace(/²/g,'^2').replace(/−/g,'-');
+if(!s.includes('='))return 'মান = '+solveExpr(s);
+const parts=s.split('=');if(parts.length!==2)throw 0;const e='('+parts[0]+')-('+parts[1]+')';
+const F=v=>solveExpr(e.replace(/(\d|\)|x)(?=x|\()/g,'$1*').replace(/x/g,'('+v+')'));
+const c=F(0),p=F(1),m=F(-1),a=(p+m)/2-c,b=(p-m)/2,r=v=>+v.toFixed(5);
+for(const v of [2,3,5])if(Math.abs(F(v)-(a*v*v+b*v+c))>1e-6)return 'এটা সরল বা দ্বিঘাত সমীকরণ নয়, সমাধান করতে পারছি না';
+if(Math.abs(a)<1e-9){if(Math.abs(b)<1e-9)return Math.abs(c)<1e-9?'সব মানই সমাধান':'কোনো সমাধান নেই';return 'ধাপ ১: '+r(b)+'x + ('+r(c)+') = 0\nধাপ ২: x = '+r(-c)+' ÷ '+r(b)+'\nউত্তর: x = '+r(-c/b)}
+const D=b*b-4*a*c,head='a = '+r(a)+', b = '+r(b)+', c = '+r(c)+'\nD = b² − 4ac = '+r(D)+'\n';
+return head+(D<0?'D < 0, বাস্তব সমাধান নেই':'x = (−b ± √D) ÷ 2a\nউত্তর: x = '+r((-b+Math.sqrt(D))/(2*a))+', '+r((-b-Math.sqrt(D))/(2*a)))}
+maths=function(){light('➗ ম্যাথ সলভার');const q=field('যেমন: 2x+3=11 বা x^2-5x+6=0 বা 25*4+10'),out=box('অঙ্ক লিখে সমাধান চাপুন');
+add(app,q,go('সমাধান করো',()=>{try{out.textContent=solveMath(q.value)}catch(e){out.textContent='বুঝতে পারিনি। শুধু সংখ্যা, x আর + - * / ^ ( ) = ব্যবহার করুন।'}}),out)};
+tools=function(){light('টুলস');[['➗ ম্যাথ সলভার',maths],['🧮 ক্যালকুলেটর',calc],['✅ To-do',todo],['🎵 Music ও Video',player]].forEach(([n,f])=>{const b=el('button',n,f);b.style.width='100%';app.append(b)})};
