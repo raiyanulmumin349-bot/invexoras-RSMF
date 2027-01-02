@@ -661,3 +661,24 @@ for(let k=1;k<=20;k++){const b=go(k<=done?'✅ নেওয়া হয়ে�
 b.disabled=!(k===done+1&&min>=k);if(b.disabled)b.style.opacity=.5;list.append(box(el('b','মিশন '+k+': মোট '+k+' মিনিট গেম খেলুন'),el('div'),b))}})}
 win=function(rm,me_){const k='won-'+rm.id;if(!me_||saved(k,0))return;keep(k,1);reward(200)};
 const h6=home;home=function(){h6();app.prepend(btn('🎯 দৈনিক মিশন: ৫০,০০০ কয়েন পর্যন্ত',missions,'#ffb703'));app.append(el('small','সংস্করণ ৬'))};
+
+// ---- AI সহকারী (Firebase AI Logic) ----
+let aiModel;
+async function loadAI(){
+if(aiModel)return aiModel;
+if(typeof SITEKEY==='undefined'||SITEKEY==='PASTE')throw Error('config.js-এ SITEKEY বসান');
+const url='https://www.gstatic.com/firebasejs/13.5.1/';
+const [A,C,I]=await Promise.all(['firebase-app.js','firebase-app-check.js','firebase-ai.js'].map(f=>import(url+f)));
+const a=A.initializeApp(firebaseConfig,'ai');
+C.initializeAppCheck(a,{provider:new C.ReCaptchaEnterpriseProvider(SITEKEY),isTokenAutoRefreshEnabled:true});
+return aiModel=I.getGenerativeModel(I.getAI(a,{backend:new I.GoogleAIBackend()}),{model:'gemini-3.5-flash-lite',
+systemInstruction:'You are the helper of the Invexoras CBR website. Reply in the language the user writes in, usually Bangla. Keep answers short, clear and safe for students.'})}
+function aiPage(){light('🤖 AI সহকারী');nav.style.display='none';
+const list=el('div'),t=field('যা জানতে চান লিখুন');let session;list.style.paddingBottom='70px';
+const say=(text,mine)=>{const b=el('div',text);b.className=mine?'bub my':'bub';list.append(b);scrollTo(0,document.body.scrollHeight);return b};
+const send=go('➤',async()=>{const text=t.value.trim();if(!text||send.disabled)return;send.disabled=true;t.value='';say(text,true);const b=say('ভাবছি...');
+try{session=session||(await loadAI()).startChat();b.textContent=(await session.sendMessage(text)).response.text()}
+catch(e){b.textContent='উত্তর আনা যায়নি: '+e.message;t.value=text}
+finally{send.disabled=false;scrollTo(0,document.body.scrollHeight)}});
+const bar=add(el('div'),t,send);bar.className='send';add(app,el('button','✕ বন্ধ করুন',()=>home()),list,bar);say('আসসালামু আলাইকুম! কী সাহায্য করতে পারি?')}
+const aiHome=home;home=function(){aiHome();app.append(btn('🤖 AI সহকারী',aiPage,'#6a11cb'))};
