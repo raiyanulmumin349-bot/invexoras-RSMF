@@ -682,3 +682,136 @@ catch(e){b.textContent='উত্তর আনা যায়নি: '+e.messag
 finally{send.disabled=false;scrollTo(0,document.body.scrollHeight)}});
 const bar=add(el('div'),t,send);bar.className='send';add(app,el('button','✕ বন্ধ করুন',()=>home()),list,bar);say('আসসালামু আলাইকুম! কী সাহায্য করতে পারি?')}
 const aiHome=home;home=function(){aiHome();app.append(btn('🤖 AI সহকারী',aiPage,'#6a11cb'))};
+
+// ---- স্কেচ কালারিং ----
+(function(){
+// প্রতিটা: রঙের কোড + নাম (১-১০২ আপনার তালিকা থেকে, ১০৩-১৫০ বাড়তি যোগ করা)
+const COLORS=('e53935:লাল|8b0000:গাঢ় লাল|ff6f61:হালকা লাল|e34234:ভার্মিলিয়ন|dc143c:ক্রিমসন|ff2400:স্কারলেট|800000:মেরুন|800020:বার্গান্ডি|ffc0cb:গোলাপি|ffd1dc:হালকা গোলাপি|ff69b4:হট পিংক|ff66a3:রোজ|fa8072:স্যামন|ff7f50:কোরাল|ffcba4:পিচ|ff9800:কমলা|e65100:গাঢ় কমলা|ffb74d:হালকা কমলা|f28500:ট্যানজারিন|fbb17a:অ্যাপ্রিকট|ffbf00:অ্যাম্বার|ffeb3b:হলুদ|e6b800:গাঢ় হলুদ|fff59d:হালকা হলুদ|fff44f:লেমন হলুদ|ffd700:সোনালি|e1ad01:মাস্টার্ড|ffef00:ক্যানারি হলুদ|fffdd0:ক্রিম|fffff0:আইভরি|f5f5dc:বেইজ|43a047:সবুজ|006400:গাঢ় সবুজ|90ee90:হালকা সবুজ|4cbb17:টিয়া সবুজ|32cd32:লাইম গ্রিন|808000:অলিভ গ্রিন|98ff98:মিন্ট গ্রিন|50c878:এমারেল্ড গ্রিন|228b22:ফরেস্ট গ্রিন|9caf88:সেজ গ্রিন|7fff00:চার্ট্রিউজ|93e9be:সি-ফোম গ্রিন|40e0d0:ফিরোজা|7fdbda:অ্যাকোয়া|00e5ff:সায়ান|008080:টিল|1e63d6:নীল|00008b:গাঢ় নীল|add8e6:হালকা নীল|87ceeb:আকাশী নীল|000080:নেভি ব্লু|4169e1:রয়্যাল ব্লু|0047ab:কোবাল্ট ব্লু|4b0082:ইন্ডিগো|0f52ba:স্যাফায়ার ব্লু|ccccff:পেরিউইঙ্কল|89cff0:বেবি ব্লু|4682b4:স্টিল ব্লু|7fffd4:অ্যাকোয়ামেরিন|800080:বেগুনি|4a0e4e:গাঢ় বেগুনি|b39ddb:হালকা বেগুনি|8f00ff:ভায়োলেট|e6e6fa:ল্যাভেন্ডার|c8a2c8:লাইলাক|ff00ff:ম্যাজেন্টা|da70d6:অর্কিড|8e4585:প্লাম|e0b0ff:মভ|9966cc:অ্যামেথিস্ট|8b5a2b:বাদামি|4e2a0e:গাঢ় বাদামি|b5835a:হালকা বাদামি|7b3f00:চকলেট বাদামি|6f4e37:কফি বাদামি|d2691e:দারুচিনি|c68e17:ক্যারামেল|d2b48c:ট্যান|c3b091:খাকি|c2b280:বালু রং|cd7f32:ব্রোঞ্জ|b87333:কপার|cc7722:গেরুয়া|a0522d:সিয়েনা|80461b:রাশেট|808080:ধূসর|555555:গাঢ় ধূসর|d3d3d3:হালকা ধূসর|36454f:চারকোল গ্রে|708090:স্লেট গ্রে|b2beb5:অ্যাশ গ্রে|c0c0c0:রুপালি|8e9294:পিউটার|000000:কালো|0a0a0a:জেট ব্ল্যাক|ffffff:সাদা|faf9f6:অফ-হোয়াইট|fffafa:স্নো হোয়াইট|f0ead6:পার্ল হোয়াইট|a1062b:ডিপ ক্রিমসন|e0115f:রুবি লাল|'+
+'b22222:ইট লাল|c41e3a:চেরি লাল|ff4f79:স্ট্রবেরি|e30b5d:রাস্পবেরি|fc8eac:ফ্লেমিঙ্গো|f4c2c2:বেবি পিংক|de3163:সেরিজ|c71585:গাঢ় গোলাপি|ff7518:কুমড়া কমলা|cc5500:পোড়া কমলা|f4c430:জাফরান|fada5e:রাজকীয় হলুদ|ffe5b4:হালকা পিচ|eedc82:খড় রং|f3e5ab:ভ্যানিলা|bfff00:কচি পাতা|8db600:আপেল সবুজ|355e3b:হান্টার গ্রিন|00a86b:জেড সবুজ|29ab87:জঙ্গল সবুজ|01796f:পাইন সবুজ|93c572:পেস্তা|4b5320:আর্মি গ্রিন|0bda51:ম্যালাকাইট|00ced1:গাঢ় ফিরোজা|afeeee:হালকা ফিরোজা|007ba7:সেরুলিয়ান|1ca9c9:প্যাসিফিক ব্লু|6495ed:কর্নফ্লাওয়ার|1560bd:ডেনিম|003153:প্রুশিয়ান ব্লু|191970:মধ্যরাতের নীল|b0e0e6:পাউডার ব্লু|6a5acd:স্লেট ব্লু|7851a9:রাজকীয় বেগুনি|660066:বেগুন রং|df73ff:হেলিওট্রোপ|d8bfd8:থিসল|ffdbac:ত্বক (ফর্সা)|f1c27d:ত্বক (হালকা)|c68642:ত্বক (শ্যামলা)|8d5524:ত্বক (গাঢ়)|654321:কাঠ রং|a52a2a:খয়েরি|e97451:পোড়ামাটি|483c32:টপ|f5deb3:গম রং|2f4f4f:গাঢ় স্লেট').split('|').map(s=>s.split(':'));
+
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.sk{position:fixed;inset:0;z-index:40;background:#1c1c24;color:#fff;display:flex;flex-direction:column}
+.sk button,.sk label.sb{width:auto!important;margin:0!important;padding:6px 10px!important;min-height:40px;flex:none;font-size:14px;border-radius:10px;background:#34344a!important;color:#fff!important;border:0!important;box-shadow:none}
+.sk button.on{background:#ffb703!important;color:#111!important}.sk button:disabled{opacity:.35}
+.skbar{display:flex;gap:6px;padding:6px;overflow-x:auto;align-items:center}
+.skstage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
+.skstage canvas{max-width:100%;max-height:100%;background:#fff;transform-origin:center;touch-action:none}
+.sk input[type=range]{flex:1;min-width:90px;margin:0;padding:0}
+.skpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px;padding:6px;height:124px;overflow-y:auto;flex:none}
+.sk .skpal button{width:100%!important;min-height:34px;height:34px;padding:0!important;border:2px solid #fff3!important;border-radius:8px}
+.sk .skpal button.on{border:3px solid #fff!important;outline:3px solid #ffb703}
+.skhint{position:absolute;color:#bbb;text-align:center;padding:20px;pointer-events:none}`}));
+
+function sketch(){
+page('স্কেচ কালারিং');app.textContent='';nav.style.display='none';
+const root=el('div');root.className='sk';app.append(root);
+const row=()=>{const r=el('div');r.className='skbar';root.append(r);return r};
+const top=row(),opt=row();
+const stage=el('div');stage.className='skstage';root.append(stage);
+const cv=el('canvas');cv.width=cv.height=0;stage.append(cv);const g=cv.getContext('2d');
+const hint=el('div','📷 "ছবি দিন" চেপে আপনার পেন্সিল স্কেচ বা আউটলাইন ছবি বেছে নিন');hint.className='skhint';stage.append(hint);
+const sizeRow=row(),tools=row(),pal=el('div');pal.className='skpal';root.append(pal);
+
+let W=0,H=0,line,color,colorCv,cg,label,mask,gray,tool='brush',lock=true,rgb=[229,57,53],sizes={brush:20,eraser:30};
+let undo=[],redo=[],zoom=1,tx=0,ty=0,sens=18,gap=1,dirty=false;
+
+// ---- দাগ চেনা ও বদ্ধ অংশ ভাগ করা ----
+function analyse(){
+const N=W*H,S=W+1,sum=new Float64Array(S*(H+1));
+for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=gray[y*W+x];sum[(y+1)*S+x+1]=sum[y*S+x+1]+r}}
+const R=Math.max(8,Math.round(Math.max(W,H)/40));let m=new Uint8Array(N);
+for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1),
+avg=(sum[y1*S+x1]-sum[y0*S+x1]-sum[y1*S+x0]+sum[y0*S+x0])/((y1-y0)*(x1-x0)),v=gray[y*W+x];
+if(v<90||v<avg-sens)m[y*W+x]=1}}
+for(let k=0;k<gap;k++){const n=m.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(m[i])continue;if((x&&m[i-1])||(x<W-1&&m[i+1])||(y&&m[i-W])||(y<H-1&&m[i+W]))n[i]=1}m=n}
+mask=m;label=new Int32Array(N);const q=new Int32Array(N);let id=0;
+const near=(i,f)=>{const x=i%W;if(x)f(i-1);if(x<W-1)f(i+1);if(i>=W)f(i-W);if(i<N-W)f(i+W)};
+for(let s=0;s<N;s++){if(m[s]||label[s])continue;label[s]=++id;let h=0,t=0;q[t++]=s;while(h<t)near(q[h++],j=>{if(!m[j]&&!label[j]){label[j]=id;q[t++]=j}})}
+// দাগের কিনারায় যাতে সাদা ফাঁক না থাকে, রং দাগের একটু নিচে পর্যন্ত যাবে
+let edge=[];for(let i=0;i<N;i++)if(label[i])near(i,j=>{if(!label[j])edge.push(i)});
+for(let k=0;k<gap+2;k++){const next=[];for(const i of edge)near(i,j=>{if(!label[j]){label[j]=label[i];next.push(j)}});edge=next}
+}
+
+function draw(){if(!W)return;colorCv.getContext('2d').putImageData(color,0,0);
+g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(colorCv,0,0);
+g.globalCompositeOperation='multiply';g.drawImage(line,0,0);g.globalCompositeOperation='source-over'}
+let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+const view=()=>cv.style.transform='translate('+tx+'px,'+ty+'px) scale('+zoom+')';
+const setZoom=z=>{zoom=Math.max(1,Math.min(12,z));if(zoom===1)tx=ty=0;view()};
+
+// ---- ছবি আপলোড ----
+function open(file){if(!file)return;if(!file.type.startsWith('image/'))return alert('শুধু ছবি দিন');
+if(dirty&&!confirm('আগের রং মুছে নতুন ছবি খুলবেন?'))return;
+const img=new Image(),url=URL.createObjectURL(file);
+img.onerror=()=>alert('ছবিটা খোলা যায়নি');
+img.onload=()=>{URL.revokeObjectURL(url);const k=Math.min(1,1200/Math.max(img.width,img.height));W=Math.round(img.width*k);H=Math.round(img.height*k);
+cv.width=W;cv.height=H;line=el('canvas');colorCv=el('canvas');line.width=colorCv.width=W;line.height=colorCv.height=H;
+const l=line.getContext('2d');l.fillStyle='#fff';l.fillRect(0,0,W,H);l.drawImage(img,0,0,W,H);
+const d=l.getImageData(0,0,W,H).data;gray=new Uint8Array(W*H);for(let i=0;i<W*H;i++)gray[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+color=colorCv.getContext('2d').createImageData(W,H);undo=[];redo=[];dirty=false;hint.hidden=true;setZoom(1);
+analyse();draw();buttons()};
+img.src=url}
+
+// ---- আন্ডু ও রিডু ----
+const snap=()=>color.data.slice();
+const remember=s=>{undo.push(s);if(undo.length>15)undo.shift();redo=[];dirty=true;buttons()};
+const step=(from,to)=>{if(!from.length)return;to.push(snap());color.data.set(from.pop());draw();buttons()};
+
+// ---- রং করা ----
+const put=(i,on)=>{const d=color.data,p=i*4;if(on){d[p]=rgb[0];d[p+1]=rgb[1];d[p+2]=rgb[2];d[p+3]=255}else d[p+3]=0};
+function regionAt(x,y){for(let r=0;r<=12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H&&!mask[b*W+a])return label[b*W+a]}return 0}
+function dab(x,y,region){const r=sizes[tool]/2,paint=tool==='brush';
+for(let b=Math.max(0,Math.floor(y-r));b<=Math.min(H-1,Math.ceil(y+r));b++)for(let a=Math.max(0,Math.floor(x-r));a<=Math.min(W-1,Math.ceil(x+r));a++){
+if((a+.5-x)**2+(b+.5-y)**2>Math.max(.5,r*r))continue;const i=b*W+a;if(paint&&lock&&label[i]!==region)continue;put(i,paint)}}
+function stroke(p,q,region){const n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/Math.max(1,sizes[tool]/5)));
+for(let i=1;i<=n;i++)dab(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n,region);later()}
+function bucket(x,y){const region=regionAt(x,y);if(!region)return;const s=snap();for(let i=0;i<W*H;i++)if(label[i]===region)put(i,true);remember(s);draw()}
+
+// ---- আঙুল: আঁকা, দুই আঙুলে জুম ও সরানো ----
+const pts=new Map();let act=null,pinch=null;
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+const two=()=>{const [a,b]=[...pts.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+stage.onpointerdown=e=>{if(!W)return;e.preventDefault();stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+if(pts.size===2){if(act&&act.before){color.data.set(act.before);draw()}act=null;pinch={...two(),z:zoom,tx,ty};return}
+if(pts.size>2)return;const p=at(e),inside=p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H;
+if(tool==='move'){act={move:[e.clientX-tx,e.clientY-ty]};return}
+if(!inside)return;const x=p[0]|0,y=p[1]|0;
+if(tool==='bucket'){act={tap:[x,y,e.clientX,e.clientY]};return}
+const region=regionAt(x,y);if(tool==='brush'&&lock&&!region)return;act={last:p,region,before:snap()};stroke(p,p,region)};
+stage.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+if(pinch){if(pts.size<2)return;const n=two();zoom=Math.max(1,Math.min(12,pinch.z*n.d/pinch.d));tx=pinch.tx+n.x-pinch.x;ty=pinch.ty+n.y-pinch.y;if(zoom===1)tx=ty=0;view();return}
+if(!act)return;if(act.move){tx=e.clientX-act.move[0];ty=e.clientY-act.move[1];view()}else if(act.last){const p=at(e);stroke(act.last,p,act.region);act.last=p}};
+stage.onpointerup=stage.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;
+if(act&&act.tap&&e.type==='pointerup'&&Math.hypot(e.clientX-act.tap[2],e.clientY-act.tap[3])<12)bucket(act.tap[0],act.tap[1]);
+if(act&&act.before){remember(act.before);draw()}act=null;if(!pts.size)pinch=null};
+
+// ---- সেভ ----
+function save(type){if(!W)return alert('আগে ছবি দিন');draw();cv.toBlob(b=>{const a=el('a'),u=URL.createObjectURL(b);a.href=u;a.download='sketch-'+Date.now()+'.'+(type==='png'?'png':'jpg');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)},'image/'+type,.95)}
+
+// ---- বাটন ----
+const b=(where,text,fn)=>{const e=el('button',text,fn);where.append(e);return e};
+const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.onchange=()=>{open(file.files[0]);file.value=''};root.append(file);
+b(top,'✕',()=>{if(!dirty||confirm('সেভ না করা রং হারিয়ে যাবে। বের হবেন?'))home()});
+b(top,'📷 ছবি দিন',()=>file.click());
+const un=b(top,'↶ আন্ডু',()=>step(undo,redo)),re=b(top,'↷ রিডু',()=>step(redo,undo));
+b(top,'💾 PNG',()=>save('png'));b(top,'💾 JPG',()=>save('jpeg'));
+const lk=b(opt,'',()=>{lock=!lock;buttons()});
+b(opt,'➖',()=>setZoom(zoom/1.5));b(opt,'➕',()=>setZoom(zoom*1.5));b(opt,'⤢ পুরো ছবি',()=>{tx=ty=0;setZoom(1)});
+const redoLines=()=>{if(W){analyse();draw()}buttons()};
+const sb=b(opt,'',()=>{sens=sens===18?8:sens===8?35:18;redoLines()});
+const gb=b(opt,'',()=>{gap=(gap+1)%4;redoLines()});
+const names={brush:'✏️ পেন্সিল',bucket:'🪣 বাকেট',eraser:'🧽 ইরেজার',move:'✋ সরান'},tb={};
+for(const k in names)tb[k]=b(tools,names[k],()=>{tool=k;buttons()});
+const slider=el('input'),num=el('div');slider.type='range';slider.min=1;slider.max=100;num.style.minWidth='52px';sizeRow.append(num,slider);
+slider.oninput=()=>{sizes[tool]=+slider.value;num.textContent=slider.value+'x'};
+const name=el('div',COLORS[0][1]);name.style.cssText='flex:none;font-size:13px;max-width:110px';sizeRow.append(name);
+const sw=COLORS.map(([hex,n],i)=>{const s=el('button','',()=>{rgb=[0,2,4].map(k=>parseInt(hex.slice(k,k+2),16));name.textContent=(i+1)+'. '+n;sw.forEach(x=>x.classList.remove('on'));s.classList.add('on');if(tool==='eraser'||tool==='move'){tool='brush';buttons()}});
+s.style.setProperty('background','#'+hex,'important');s.title=n;s.setAttribute('aria-label',n);pal.append(s);return s});sw[0].classList.add('on');
+function buttons(){for(const k in tb)tb[k].classList.toggle('on',k===tool);
+const sized=tool==='brush'||tool==='eraser';slider.disabled=!sized;if(sized)slider.value=sizes[tool];num.textContent=sized?sizes[tool]+'x':'—';
+lk.textContent=lock?'🔒 দাগের ভেতরে':'🔓 খোলা';lk.classList.toggle('on',lock);un.disabled=!undo.length;re.disabled=!redo.length;
+sb.textContent='দাগ ধরা: '+(sens===8?'বেশি':sens===18?'মাঝারি':'কম');gb.textContent='ফাঁক বন্ধ: '+gap}
+buttons()}
+
+const before=home;home=function(){before();app.prepend(btn('🎨 স্কেচ কালারিং',sketch,'#e63946'))};
+})();
