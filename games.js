@@ -814,4 +814,81 @@ sb.textContent='দাগ ধরা: '+(sens===8?'বেশি':sens===18?'ম�
 buttons()}
 
 const before=home;home=function(){before();app.prepend(btn('🎨 স্কেচ কালারিং',sketch,'#e63946'))};
+document.addEventListener('open-sketch',sketch);
+})();
+
+// ---- নতুন হোম ডিজাইন (English) ----
+(function(){
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+main h1 span{color:#17e4ff}
+#app .hm button{margin:0;box-sizing:border-box;width:100%;color:#fff;font-family:inherit;display:flex;align-items:center;border:1px solid #1b7cff;border-radius:16px;box-shadow:0 0 10px #0a6cff55;line-height:1.25}
+.hm{display:flex;flex-direction:column;gap:10px}.hm i{font-style:normal;flex:none}.hm span{min-width:0;text-align:left}.hm b{display:block;font-size:14px}.hm small{display:block;font-size:11px;color:inherit;opacity:.85}
+.hm .who{display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;background:linear-gradient(135deg,#0a1b4d,#071030);border:2px solid #1e90ff;box-shadow:0 0 18px #1e90ff77}
+.hm .who img{width:76px;height:76px;border-radius:50%;border:3px solid #17e4ff;object-fit:cover;flex:none}.hm .who span{flex:1}.hm .who b{font-size:22px}.hm .who small{font-size:13px}
+.hm .vip{text-align:center;color:#5fd8ff;font-weight:800;font-size:13px}.hm .vip i{display:block;font-size:34px}
+.hm .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hm .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#app .hm .g3 button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;min-height:96px;background:linear-gradient(180deg,#0b1a48,#061033)}
+.hm .g3 i{font-size:30px}.hm .g3 span{text-align:center}.hm .g3 b{font-size:13px}.hm .g3 small{font-size:10px;color:#a9c4ff}
+#app .hm .g2 button{gap:10px;padding:12px 10px;min-height:66px;border:0;color:#14083a}.hm .g2 i,.hm .wide i{font-size:28px}
+#app .hm button.wide{gap:14px;padding:14px 18px;min-height:64px;border:0}.hm .wide span{flex:1}.hm .wide b{font-size:18px}
+body nav{background:#050d2a;border-top:2px solid #1b7cff;border-radius:18px 18px 0 0}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px}nav button i{font-style:normal;font-size:22px}`}));
+
+THEMES['Neon']='linear-gradient(180deg,#040b26,#06143d 60%,#02081c)';
+if(!saved('neon',0)){setTheme('Neon');keep('neon',1)}
+themes=function(){page('Themes');[['Neon','Neon Blue'],['বেগুনি','Purple'],['সমুদ্র','Ocean'],['বন','Forest'],['সূর্যাস্ত','Sunset'],['রাত','Night']].forEach(([k,n])=>app.append(btn(n,()=>setTheme(k),THEMES[k])));app.querySelectorAll('button').forEach(b=>b.style.color='#fff')};
+
+const title=document.querySelector('main h1');if(title)title.innerHTML='INVEXORAS <span>CBR</span>';
+
+function tileH(icon,name,sub,fn,bg){const b=el('button',undefined,fn);const s=el('span');s.append(el('b',name));if(sub)s.append(el('small',sub));b.append(el('i',icon),s);if(bg)b.style.background=bg;return b}
+const wide=(icon,name,sub,fn,bg,color)=>{const b=tileH(icon,name,sub,fn,bg);b.className='wide';b.style.color=color||'#fff';b.append(el('i','›'));return b};
+const group=(cls,...k)=>{const d=el('div');d.className=cls;d.append(...k);return d};
+
+home=function(){clear();
+const img=el('img');img.src=me.photoURL||'icon.png';
+const coin=el('small','🪙 INVEX COIN: …');
+const info=group('',el('b',me.displayName),el('small',code(me.uid)),coin);const sp=el('span');sp.append(...info.children);
+const who=group('who',img,sp);if(me.email===OWNER){const v=group('vip',el('i','👑'),el('div','VIP'));who.append(v)}
+who.onclick=()=>see(me.uid);
+watch(db.doc('wallets/'+me.uid),d=>{if(d.exists){coin.textContent='🪙 INVEX COIN: '+d.data().coins;img.style.borderColor=d.data().owned.includes('frame_blue')?'#4cd9c0':'#17e4ff'}});
+const notice=el('small');notice.hidden=true;watch(db.doc('notice/main'),d=>{const t=d.exists&&d.data().text;notice.hidden=!t;notice.textContent='📢 '+(t||'')});
+const req=wide('🔔','Friend requests','',()=>friends(),'#c1121f');req.style.display='none';
+watch(db.collection('requests').where('to','==',me.uid),s=>{const n=s.docs.filter(d=>!d.data().ok).length;req.style.display=n?'flex':'none';req.querySelector('b').textContent=n+' friend request(s)'});
+
+const small=group('g3',
+tileH('📝','Notes','Write your notes',()=>notes()),
+tileH('📚','Library','Books & documents',()=>items('doc','Library')),
+tileH('🏆','Tournament','Join and compete',()=>items('tour','Tournament')),
+tileH('▶️','Videos','Watch videos',()=>items('video','Videos')),
+tileH('🔐','Secret Notes','Password protected',()=>vault()),
+tileH('📈','Ranking','Top collectors',()=>rank()),
+tileH('📋','Assignments','Your to-do list',()=>todo()),
+tileH('🎮','Games','Play and enjoy',()=>game()),
+tileH('🚩','Missions','Earn coins',()=>missions()));
+
+const big=group('g2',
+tileH('✉️','Messenger','Friends & chat',()=>friends(),'#ff7ab8'),
+tileH('👥','Community','Posts & talks',()=>feed(),'#5eead4'),
+tileH('🎒','Collection','Coins & items',()=>shop(),'#ffe66d'),
+tileH('🛒','Market','Buy & sell',()=>market(),'#86efac'),
+tileH('🌐','Online Room','Play with a friend',()=>room(),'#ffb347'),
+tileH('⬆️','Upload','Photo, video, PDF',()=>upload(),'#93c5fd'),
+tileH('🎓','Study','Learn & practice',()=>study(),'#c4b5fd'),
+tileH('🧰','Tools','Math, music, more',()=>tools(),'#bef264'),
+tileH('📄','PDF Reader','Open a PDF',()=>pdfReader(),'#fca5a5'),
+tileH('🏅','Achievements','Your badges',()=>badges(),'#fdba74'),
+tileH('🔍','Find People','Search users',()=>search(),'#67e8f9'),
+tileH('👤','My Profile','Edit & collection',()=>profile(),'#f0abfc'));
+
+const box_=group('hm',who,notice,req,
+wide('🖌️','Sketch Coloring','Upload, color and download',()=>document.dispatchEvent(new Event('open-sketch')),'linear-gradient(90deg,#e63946,#b5179e)'),
+small,
+wide('🎨','Change Theme','Style the app your way',()=>themes(),'#ffb703','#1a1030'),
+big,
+wide('🤖','AI Assistant','Ask anything',()=>aiPage(),'linear-gradient(90deg,#3a0ca3,#6a11cb)'));
+if(me.email===OWNER)box_.append(wide('🛡️','Owner Panel','Manage the app',()=>panel(),'#334155'));
+if(installer)box_.append(wide('📲','Install App','Add to home screen',()=>installer.prompt(),'#0f766e'));
+app.append(box_)};
+
+addEventListener('load',()=>setTimeout(()=>{nav.textContent='';[['🏠','Home',()=>home()],['🎮','Game',()=>game()],['🚩','Mission',()=>missions()],['🧮','Calc',()=>calc()],['👤','Profile',()=>profile()]].forEach(([i,n,f])=>{const b=el('button',undefined,f);b.append(el('i',i),el('span',n));nav.append(b)})}));
 })();
