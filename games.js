@@ -235,16 +235,16 @@ const b=el('button',have?'আপনার আছে':x.price+' কয়েন�
 const row=box(thumb(x.url),el('div',x.name),b);if(boss)row.append(el('button',x.on?'বিক্রি বন্ধ':'বিক্রি চালু',()=>d.ref.update({on:!x.on})));v.append(row)})}
 watch(ref,d=>{w=d.data();draw()});watch(db.collection('enemies'),s=>{list=s.docs;draw()})}
 
-profile=async function(){page('আমার প্রোফাইল');const ref=db.doc('users/'+me.uid),u=(await ref.get()).data()||{};
-const pic=thumb(me.photoURL),f=el('input'),name=field('আপনার নাম'),bio=field('নিজের সম্পর্কে লিখুন',true),own=el('div');pic.style.borderRadius='50%';f.type='file';f.accept='image/*';name.value=me.displayName||'';bio.value=u.bio||'';
-const save=el('button','প্রোফাইল সেভ করুন',async()=>{if(!name.value.trim())return alert('নাম দিন');save.disabled=true;try{const photo=f.files[0]?await cloud(f.files[0]):me.photoURL||'';
-await me.updateProfile({displayName:name.value.trim().slice(0,40),photoURL:photo});await ref.set({name:me.displayName,photo,bio:bio.value.slice(0,200)},{merge:true});pic.src=photo||'icon.png';alert('সেভ হয়েছে')}finally{save.disabled=false}});
-add(app,box(pic,el('div','ছবি বদলান'),f,name,bio,save),box('UID: '+me.uid+'\nPlayer Code: P-'+me.uid.slice(-6).toUpperCase()+'\nX-Code: '+code(me.uid),el('div'),el('button','X-Code কপি',()=>navigator.clipboard.writeText(code(me.uid)))),
-el('button','💰 দোকান',()=>shop()),el('button','🛒 বাজার',market),el('button','🏆 Achievement',badges));
+profile=async function(){page('Edit Profile');const ref=db.doc('users/'+me.uid),u=(await ref.get()).data()||{};
+const pic=thumb(me.photoURL),f=el('input'),name=field('Your name'),bio=field('About you',true),own=el('div');pic.style.borderRadius='50%';f.type='file';f.accept='image/*';name.value=me.displayName||'';bio.value=u.bio||'';
+const save=el('button','Save Profile',async()=>{if(!name.value.trim())return alert('Enter a name');save.disabled=true;try{const photo=f.files[0]?await cloud(f.files[0]):me.photoURL||'';
+await me.updateProfile({displayName:name.value.trim().slice(0,40),photoURL:photo});await ref.set({name:me.displayName,photo,bio:bio.value.slice(0,200)},{merge:true});pic.src=photo||'icon.png';alert('Saved')}finally{save.disabled=false}});
+add(app,box(pic,el('div','Change photo'),f,name,bio,save),box('UID: '+me.uid+'\nPlayer Code: P-'+me.uid.slice(-6).toUpperCase()+'\nX-Code: '+code(me.uid),el('div'),el('button','Copy X-Code',()=>navigator.clipboard.writeText(code(me.uid)))),
+el('button','💰 Shop',()=>shop()),el('button','🛒 Market',market),el('button','🏆 Achievements',badges));
 if(me.email===OWNER)app.append(el('button','👑 Owner Panel',panel));
-add(app,el('button','লগআউট',()=>firebase.auth().signOut()),el('h2','আমার সংগ্রহ'),own);
+add(app,el('button','Log out',()=>firebase.auth().signOut()),el('h2','My Collection'),own);
 watch(db.doc('wallets/'+me.uid),d=>{const w=d.data();own.textContent='';own.append(box('INVEX COIN: '+w.coins));w.owned.forEach(id=>{if(!/^[cx]/.test(id))return own.append(box(SHOP[id]?SHOP[id][0]:id));
-const img=thumb(),label=el('div');art(id,img,label);own.append(box(img,label,el('button','বিক্রিতে দিন',async()=>{const p=Number(prompt('কত কয়েনে বিক্রি করবেন?'));if(!Number.isInteger(p)||p<1||p>100000)return;await db.doc('market/'+me.uid+'_'+id).set({seller:me.uid,item:id,price:p});alert('বাজারে উঠেছে')})))})})};
+const img=thumb(),label=el('div');art(id,img,label);own.append(box(img,label,el('button','Sell',async()=>{const p=Number(prompt('Price in coins?'));if(!Number.isInteger(p)||p<1||p>100000)return;await db.doc('market/'+me.uid+'_'+id).set({seller:me.uid,item:id,price:p});alert('Listed in the market')})))})})};
 
 async function see(uid){page('প্রোফাইল');const u=(await db.doc('users/'+uid).get()).data();const w=(await db.doc('wallets/'+uid).get()).data();
 add(app,box(thumb(u.photo),el('h2',u.name),el('div',u.bio||''),el('small',u.xcode+(w?' | সংগ্রহ '+w.owned.length:''))),el('button','চ্যাট',()=>chat(uid)))}
@@ -1047,7 +1047,7 @@ tileH('🧰','Tools','Math, music, more',()=>tools(),'#bef264'),
 tileH('📄','PDF Reader','Open a PDF',()=>pdfReader(),'#fca5a5'),
 tileH('🏅','Achievements','Your badges',()=>badges(),'#fdba74'),
 tileH('🔍','Find People','Search users',()=>search(),'#67e8f9'),
-tileH('👤','My Profile','Edit & collection',()=>profile(),'#f0abfc'));
+tileH('👤','My Profile','Card & collection',()=>see(me.uid),'#f0abfc'));
 
 const box_=group('hm',who,notice,req,
 studioCard(),
@@ -1059,5 +1059,69 @@ if(me.email===OWNER)box_.append(wide('🛡️','Owner Panel','Manage the app',()
 if(installer)box_.append(wide('📲','Install App','Add to home screen',()=>installer.prompt(),'#0f766e'));
 app.append(box_)};
 
-addEventListener('load',()=>setTimeout(()=>{nav.textContent='';[['🏠','Home',()=>home()],['🎮','Game',()=>game()],['🚩','Mission',()=>missions()],['🧮','Calc',()=>calc()],['👤','Profile',()=>profile()]].forEach(([i,n,f])=>{const b=el('button',undefined,f);b.append(el('i',i),el('span',n));nav.append(b)})}));
+addEventListener('load',()=>setTimeout(()=>{nav.textContent='';[['🏠','Home',()=>home()],['🎮','Game',()=>game()],['🚩','Mission',()=>missions()],['🧮','Calc',()=>calc()],['👤','Profile',()=>see(me.uid)]].forEach(([i,n,f])=>{const b=el('button',undefined,f);b.append(el('i',i),el('span',n));nav.append(b)})}));
+})();
+// ---- Player profile card (everyone) ----
+(function(){
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+.pf{display:flex;flex-direction:column;gap:12px;color:#fff}
+.pf .panel{background:linear-gradient(160deg,#170b33,#0a0720);border:1px solid #6d28d9;border-radius:18px;padding:14px;box-shadow:0 0 14px #7c3aed44}
+.pf h3{margin:0 0 10px;font-size:13px;letter-spacing:1px;color:#c4b5fd;text-transform:uppercase}
+.pf .head{display:flex;gap:14px;align-items:center}
+.pf .head img{width:96px;height:96px;flex:none;border-radius:50%;object-fit:cover;border:3px solid #a855f7;box-shadow:0 0 18px #a855f7aa}
+.pf .info{flex:1;min-width:0}.pf .info b{display:block;font-size:22px;overflow-wrap:anywhere}
+.pf .tag{display:inline-block;background:#6d28d9;border-radius:6px;padding:2px 10px;font-size:11px;margin:4px 0}
+.pf .info small{display:block;font-size:12px;color:#b9b0d9;overflow-wrap:anywhere}
+.pf .bio{margin-top:10px;font-size:13px;color:#ddd6fe;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.pf .stats div{background:#1d1240;border-radius:12px;padding:10px 4px}.pf .stats b{display:block;font-size:20px}.pf .stats small{font-size:11px;color:#b9b0d9}
+.pf .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pf .item{background:#1d1240;border:1px solid #4c1d95;border-radius:12px;padding:6px;text-align:center;font-size:11px;min-width:0;overflow-wrap:anywhere}
+.pf .item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:0;height:auto}
+.pf .item i{display:block;font-style:normal;font-size:30px}.pf .item.locked{opacity:.4}
+#app .pf button{margin:0;box-sizing:border-box;background:#6d28d9;color:#fff;border:1px solid #a855f7;border-radius:10px;padding:10px;font-family:inherit;font-size:13px}
+#app .pf .item button{width:100%;margin-top:4px;padding:4px;font-size:11px}
+.pf .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}`}));
+
+const EXTRA={frame_blue:['🖼️','Blue Frame'],title_pro:['🎖️','Pro Title'],medal_legend:['🏅','Legend Medal']};
+const div=(cls,...k)=>{const d=el('div');d.className=cls;d.append(...k);return d};
+const panelBox=(title,...k)=>{const d=div('panel');if(title)d.append(el('h3',title));d.append(...k);return d};
+const stat=(value,label)=>{const d=el('div'),b=el('b',String(value));d.append(b,el('small',label));d.value=b;return d};
+const enemies=ids=>ids.filter(i=>/^[cx]/.test(i));
+
+see=async function(uid){page('Player Profile');const wrap=div('pf',panelBox('',el('small','Loading...')));app.append(wrap);
+const [us,ws]=await Promise.all([db.doc('users/'+uid).get(),db.doc('wallets/'+uid).get()]);
+if(!wrap.isConnected)return;
+const u=us.data()||{name:'Player'},w=ws.data()||{coins:0,owned:[]},owned=w.owned||[],mine=uid===me.uid,mineCount=enemies(owned).length;
+wrap.textContent='';
+
+const pic=el('img');pic.src=u.photo||'icon.png';
+const copy=el('button','📋 Copy ID',()=>navigator.clipboard.writeText(u.xcode||code(uid)));
+const info=div('info',el('b',u.name||'Player'));const tag=el('span',mine&&me.email===OWNER?'👑 Owner':mineCount>=200?'Master':mineCount>=50?'Collector':mineCount>=10?'Hunter':'Rookie');tag.className='tag';
+info.append(tag,el('small','ID: '+(u.xcode||code(uid))),el('small','UID: '+uid));
+const head=panelBox('',div('head',pic,info));if(u.bio)head.append(div('bio',document.createTextNode(u.bio)));
+
+const rankStat=stat('…','Rank'),stats=div('stats',rankStat,stat(w.coins||0,'Coins'),stat(mineCount,'Enemies'));
+const statBox=panelBox('Stats',stats,div('bio',document.createTextNode('Rank is by enemies owned, then coins.')));
+
+const acts=div('acts');
+if(mine){acts.append(el('button','✏️ Edit Profile',()=>profile()),el('button','💰 Enemy Shop',()=>shop()),el('button','🛒 Market',()=>market()),el('button','🏆 Achievements',()=>badges()))}
+else acts.append(el('button','➕ Add Friend',()=>addFriend(uid)),el('button','💬 Message',async()=>{const r=await relation(uid);r&&r.data().ok?chat(uid):alert('You need to be friends first')}));
+
+const ach=div('cards',...[['🥉','First Enemy',mineCount,1],['🎯','Hunter',mineCount,10],['📦','Collector',mineCount,50],['👑','Master',mineCount,200],['🪙','100 Coins',w.coins||0,100],['💎','1000 Coins',w.coins||0,1000]].map(([icon,name,have,need])=>{const d=div('item',el('i',icon),el('div',name),el('small',Math.min(have,need)+'/'+need));if(have<need)d.classList.add('locked');return d}));
+
+// collection: pinned ones first, 30 at a time
+const show=u.show||[],grid=div('cards'),list=[...owned].sort((a,b)=>show.includes(b)-show.includes(a));let shown=0;
+const more=el('button','Show more',()=>draw());
+function draw(){list.slice(shown,shown+30).forEach(id=>{const name=el('div',(show.includes(id)?'⭐ ':'')+(EXTRA[id]?EXTRA[id][1]:id)),d=div('item');
+if(/^[cx]/.test(id)){const img=el('img');art(id,img,name);d.append(img,name)}else d.append(el('i',EXTRA[id]?EXTRA[id][0]:'🎁'),name);
+if(mine)d.append(el('button',show.includes(id)?'Unpin':'⭐ Pin',async()=>{await db.doc('users/'+uid).set({show:show.includes(id)?show.filter(x=>x!==id):[...show,id].slice(-6)},{merge:true});see(uid)}));
+grid.append(d)});shown+=30;more.hidden=shown>=list.length}
+draw();
+const coll=panelBox('Collection ('+owned.length+')',grid,more);if(!owned.length)coll.append(el('small','Nothing collected yet'));
+
+wrap.append(head,statBox,acts,panelBox('Achievements',ach),coll);
+
+db.collection('wallets').get().then(s=>{const mineN=mineCount,coins=w.coins||0;let r=1;s.forEach(d=>{if(d.id===uid)return;const x=d.data(),n=enemies(x.owned||[]).length;if(n>mineN||(n===mineN&&(x.coins||0)>coins))r++});rankStat.value.textContent='#'+r}).catch(()=>{rankStat.value.textContent='—'});
+};
 })();
